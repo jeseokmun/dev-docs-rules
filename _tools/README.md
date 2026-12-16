@@ -1,11 +1,11 @@
 # 문서 CLI
 
-실행 환경은 `TOOL-PY`([README](../README.md))다. 명령은 저장소 루트 기준이다. `python`과 `python3`의 구분도 그 문장이다.
+Python 버전과 명령 이름은 [README](../README.md)에 있다. 명령은 저장소 루트 기준이다.
 
 ## 시작 명령
 
 ```bash
-# 패키지 전체 검사: 정합·예제·full 데모·파일 링크·사실 주인·미지 절·행동 테스트
+# 패키지 전체 검사. 검사 목록은 CONTRIBUTING.md에 있다
 python _tools/regress_docs_pipeline.py --summary-only
 
 # 프로젝트 문서 검사
@@ -61,7 +61,8 @@ python _tools/docs_refresh_cli.py --docs-root work/my-docs --type DEV-10 --patch
 | [sample_schema_check.py](sample_schema_check.py) | 34종 HabitCheck 예제 본문 |
 | [check_links.py](check_links.py) | 상대 링크의 대상 파일 존재 |
 | [fact_owner_check.py](fact_owner_check.py) | 사실 문장은 주인 파일만. 비주인 재서술, 주인끼리 불일치, 빈 id의 값, 관련 문서에서 빠진 `DEV-NN`·없는 경로를 실패로 본다. 비주인 칸이 id와 주인 문장의 구절을 같이 두면 `CELL_RESTATE`다. 주인 파일은 그 칸 검사에서 빠진다. `--package`, `--summary-only`, `--json` |
-| [template_unknown_check.py](template_unknown_check.py) | 양식이 모르는 값 때문에 절을 지우거나 빼라고 하면 실패한다. 자리표시를 빼고 `없는 사실:`과 `다음 행동:`을 남기는 문장은 통과한다 |
+| [template_unknown_check.py](template_unknown_check.py) | 템플릿이 모르는 값 때문에 절을 지우거나 빼라고 하면 실패한다. 자리표시를 빼고 `없는 사실:`과 `다음 행동:`을 남기는 문장은 통과한다 |
+| [template_shape_check.py](template_shape_check.py) | 템플릿의 절 순서와 설명 길이, 복사용 본문에 남은 표식 |
 | [ideal_check_min.py](ideal_check_min.py) | DEV-10의 실행 명령·성공 절, DEV-30의 경로 표기·그림 라벨 힌트; 기본 advisory |
 | [plant_light_preflight.py](plant_light_preflight.py) | 명시한 대상과 패키지의 읽기 전용 사전 검사 |
 | [quality_regress_check.py](quality_regress_check.py) | 통합 회귀의 호환 진입점. 기존 `--write`로 결과 저장 가능 |

@@ -41,15 +41,13 @@ DEV-50은 기록이 없을 수 있다. 폴더의 `INDEX.md`에 다음 중 한 �
 
 명령은 저장소 루트에서 `python3 _tools/docs_lint.py {docs_root} --summary-only`이다.
 
-종료 코드는 `TOOL-EXIT`([_tools/README.md](../_tools/README.md))이다.
+종료 코드는 [_tools/README.md](../_tools/README.md)에 있다.
 
 요약 한 줄은 `SUMMARY docs_lint status=PASS` 또는 `FAIL`로 시작한다. 그 뒤에 `docs_root`, `profile`, `types`, `fail_n`, `open_required`가 온다. `open_required`는 필수 절에서 값이 `미결`뿐인 칸과 절의 수이고 실패 조건이 아니다.
 
 `--summary-only`를 빼면 실패마다 태그가 한 줄씩 더 나온다.
 
-바로 아래 조건 표는 왜 실패하는지이다.
-
-그다음 태그 표는 그때 출력되는 이름이다. 구현은 `docs_lint.py`의 `check_file`이 맡는다. 이 페이지는 그 이름을 표로 옮긴 것이다.
+첫 표는 실패 조건이고, 둘째 표는 그때 출력되는 이름이다.
 
 | 검사 | 실패 조건 |
 |---|---|
@@ -123,4 +121,6 @@ Mermaid의 문법, 노드 수, 한글 라벨, 링크 앵커, 외부 URL, 본문�
 
 ## 사실 주인
 
-`fact-owners.json`은 반복해서 적으면 안 되는 문장과, 값을 비워 두는 id다. `sentence`는 주인 문서에 있는 문장을 복사한 것이다. 열린 id의 `sentence`는 null이고 `owners`는 빈 배열이다. 읽기 전용 검사는 `python3 _tools/fact_owner_check.py --summary-only`이다. 코드 펜스 안은 보지 않는다. `_tools/_fixtures`와 `_history`는 생성 표본과 과거 기록이라 검사하지 않는다.
+`fact-owners.json`은 `_examples`와 `demo-docs`의 예제 문서가 서로 어긋나지 않게 하는 목록이다. 쓰임은 [CONTRIBUTING.md](../CONTRIBUTING.md)에 있다.
+
+`sentence`는 주인 문서에 있는 문장을 복사한 것이다. 가상 앱에 없는 값의 항목은 `sentence`가 null이고 `owners`가 빈 배열이다. 검사는 `python3 _tools/fact_owner_check.py --summary-only`이고, 코드 펜스 안과 `_tools/_fixtures`, `_history`는 보지 않는다.
