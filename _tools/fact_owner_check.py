@@ -46,7 +46,7 @@ RESTATE = {
 
 OPEN_VALUE = {
     "HC-REPO": re.compile(
-        r"git\s+clone\s+(?!HC-REPO\b|<repo-url\b)(?:https?://|git@|ssh://)\S+"
+        r"git\s+clone\s+(?!HC-REPO\b|<repo-url\b|https://github\.com/jeseokmun/dev-docs-rules(?:\.git)?(?:[`\s]|$))(?:https?://|git@|ssh://)\S+"
         r"|https?://(?!github\.com/jeseokmun/dev-docs-rules(?:/|[)>\"'.,`]|\s|$))[A-Za-z0-9][^\s<>)`]*"
         r"|git@[A-Za-z0-9][\w.-]*:",
         re.I,

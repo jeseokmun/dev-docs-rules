@@ -72,6 +72,7 @@ python3 _tools/docs_lint.py ../my-app/docs --repo ../my-app --summary-only
 | `_skills/` | AI 에이전트용 작업 순서와 명령. 시작은 [_skills/README.md](_skills/README.md) |
 | `_examples/` | 가상 앱 HabitCheck로 채운 34종 예제 |
 | `demo-docs/` | 같은 앱의 문서를 실제 프로젝트 폴더 모양으로 둔 것 |
+| `docs/` | 이 패키지 자신의 [개요서](docs/DEV-10-개요서.md)와 [구조명세서](docs/DEV-30-구조명세서.md) |
 | `tests/` | 도구의 테스트 |
 | `VERSION` | 패키지 버전. 변경 내역은 [VERSION-CHANGELOG.md](VERSION-CHANGELOG.md) |
 

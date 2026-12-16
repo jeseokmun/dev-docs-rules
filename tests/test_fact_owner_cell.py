@@ -56,3 +56,16 @@ class FactOwnerCell(unittest.TestCase):
     def test_id_without_the_phrase_passes(self):
         root = package(SENTENCE, "HC-ALPHA (`owner.md`)")
         self.assertEqual([item for item in owners.check(root) if item.startswith("CELL_RESTATE")], [])
+
+
+class OwnRepository(unittest.TestCase):
+    """The package's own docs may say how to clone it; other repository addresses stay blocked."""
+
+    def test_cloning_this_package_is_allowed(self):
+        pattern = owners.OPEN_VALUE["HC-REPO"]
+        self.assertIsNone(pattern.search("`git clone https://github.com/jeseokmun/dev-docs-rules.git`로 받는다"))
+
+    def test_cloning_another_repository_is_still_a_filled_value(self):
+        pattern = owners.OPEN_VALUE["HC-REPO"]
+        self.assertIsNotNone(pattern.search("`git clone https://github.com/jeseokmun/habitcheck.git`로 받는다"))
+        self.assertIsNotNone(pattern.search("`git clone https://github.com/jeseokmun/dev-docs-rules-app.git`로 받는다"))

@@ -623,8 +623,10 @@ class Documents(unittest.TestCase):
             with self.subTest(template=path.name):
                 copy_path = PKG / "demo-docs/_templates" / path.name
                 self.assertEqual(path.read_text(encoding="utf-8"), copy_path.read_text(encoding="utf-8"))
-        self.assertEqual((PKG / "DEV-CONSTITUTION.md").read_text(encoding="utf-8"),
-                         (PKG / "demo-docs/DEV-CONSTITUTION.md").read_text(encoding="utf-8"))
+        for root in ("demo-docs", "docs"):
+            with self.subTest(constitution=root):
+                self.assertEqual((PKG / "DEV-CONSTITUTION.md").read_text(encoding="utf-8"),
+                                 (PKG / root / "DEV-CONSTITUTION.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
