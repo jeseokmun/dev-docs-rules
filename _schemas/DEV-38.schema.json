@@ -6,7 +6,7 @@
   "required": [
     {
       "id": "대상",
-      "label": "＊ 대상",
+      "label": "대상",
       "type": "table",
       "columns": [
         "출발",
@@ -18,7 +18,7 @@
     },
     {
       "id": "절차",
-      "label": "＊ 절차",
+      "label": "절차",
       "type": "table",
       "columns": [
         "순서",
@@ -30,7 +30,7 @@
     },
     {
       "id": "롤백",
-      "label": "＊ 롤백",
+      "label": "롤백",
       "type": "table",
       "columns": [
         "실패 지점",
@@ -41,7 +41,7 @@
     },
     {
       "id": "검증",
-      "label": "＊ 검증",
+      "label": "검증",
       "type": "table",
       "columns": [
         "#",
@@ -54,7 +54,7 @@
   "optional": [
     {
       "id": "관련_문서",
-      "label": "○ 관련 문서",
+      "label": "관련 문서",
       "type": "table",
       "columns": [
         "코드",

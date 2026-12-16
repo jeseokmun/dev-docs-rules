@@ -6,7 +6,7 @@
   "required": [
     {
       "id": "사례",
-      "label": "＊ 사례",
+      "label": "사례",
       "type": "table",
       "columns": [
         "증상",
@@ -18,7 +18,7 @@
     },
     {
       "id": "영향",
-      "label": "＊ 영향",
+      "label": "영향",
       "type": "table",
       "columns": [
         "누가",
@@ -29,7 +29,7 @@
     },
     {
       "id": "사실_추측",
-      "label": "＊ 사실 / 추측",
+      "label": "사실 / 추측",
       "type": "table",
       "columns": [
         "종류",
@@ -41,7 +41,7 @@
   "optional": [
     {
       "id": "심각도",
-      "label": "○ 심각도",
+      "label": "심각도",
       "type": "table",
       "columns": [
         "등급",

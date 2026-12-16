@@ -6,7 +6,7 @@
   "required": [
     {
       "id": "이벤트",
-      "label": "＊ 이벤트",
+      "label": "이벤트",
       "type": "table",
       "columns": [
         "이벤트",
@@ -18,7 +18,7 @@
     },
     {
       "id": "페이로드_필드",
-      "label": "＊ 페이로드 필드",
+      "label": "페이로드 필드",
       "type": "table",
       "columns": [
         "필드",
@@ -32,7 +32,7 @@
   "optional": [
     {
       "id": "재시도_멱등_순서",
-      "label": "○ 재시도·멱등·순서",
+      "label": "재시도·멱등·순서",
       "type": "table",
       "columns": [
         "항목",

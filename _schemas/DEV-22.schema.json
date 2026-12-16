@@ -6,7 +6,7 @@
   "required": [
     {
       "id": "대상_기능",
-      "label": "＊ 대상 기능",
+      "label": "대상 기능",
       "type": "table",
       "columns": [
         "구분",
@@ -16,7 +16,7 @@
     },
     {
       "id": "인수_조건",
-      "label": "＊ 인수 조건",
+      "label": "인수 조건",
       "type": "table",
       "columns": [
         "ID",
@@ -27,7 +27,7 @@
     },
     {
       "id": "통과_실패",
-      "label": "＊ 통과 / 실패",
+      "label": "통과 / 실패",
       "type": "table",
       "columns": [
         "결과",
@@ -39,7 +39,7 @@
   "optional": [
     {
       "id": "관련_문서",
-      "label": "○ 관련 문서",
+      "label": "관련 문서",
       "type": "table",
       "columns": [
         "코드",

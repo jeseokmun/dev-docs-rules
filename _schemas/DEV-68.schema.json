@@ -6,7 +6,7 @@
   "required": [
     {
       "id": "목표_지표",
-      "label": "＊ 목표 지표",
+      "label": "목표 지표",
       "type": "table",
       "columns": [
         "지표",
@@ -17,7 +17,7 @@
     },
     {
       "id": "비목표",
-      "label": "＊ 비목표",
+      "label": "비목표",
       "type": "table",
       "columns": [
         "안 잼",
@@ -29,7 +29,7 @@
   "optional": [
     {
       "id": "품질_시나리오",
-      "label": "○ 품질 시나리오",
+      "label": "품질 시나리오",
       "type": "table",
       "columns": [
         "종류",
@@ -47,7 +47,7 @@
     },
     {
       "id": "놓쳤을_때",
-      "label": "○ 놓쳤을 때",
+      "label": "놓쳤을 때",
       "type": "table",
       "columns": [
         "놓친 목표",
@@ -57,7 +57,7 @@
     },
     {
       "id": "부하_가정",
-      "label": "○ 부하 가정",
+      "label": "부하 가정",
       "type": "table",
       "columns": [
         "가정",

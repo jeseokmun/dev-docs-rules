@@ -6,7 +6,7 @@
   "required": [
     {
       "id": "신뢰_경계",
-      "label": "＊ 신뢰 경계",
+      "label": "신뢰 경계",
       "type": "table",
       "columns": [
         "경계",
@@ -17,7 +17,7 @@
     },
     {
       "id": "인증_인가",
-      "label": "＊ 인증·인가",
+      "label": "인증·인가",
       "type": "table",
       "columns": [
         "방식",
@@ -28,7 +28,7 @@
     },
     {
       "id": "민감_데이터",
-      "label": "＊ 민감 데이터",
+      "label": "민감 데이터",
       "type": "table",
       "columns": [
         "종류",
@@ -39,7 +39,7 @@
     },
     {
       "id": "하지_않는_것",
-      "label": "＊ 하지 않는 것",
+      "label": "하지 않는 것",
       "type": "table",
       "columns": [
         "하지 않음",
@@ -49,7 +49,7 @@
     },
     {
       "id": "비밀_금지",
-      "label": "＊ 비밀 금지",
+      "label": "비밀 금지",
       "type": "table",
       "columns": [
         "금지",
@@ -61,7 +61,7 @@
   "optional": [
     {
       "id": "위협과_대응",
-      "label": "○ 위협과 대응",
+      "label": "위협과 대응",
       "type": "table",
       "columns": [
         "분류",
@@ -82,7 +82,7 @@
     },
     {
       "id": "관련_문서",
-      "label": "○ 관련 문서",
+      "label": "관련 문서",
       "type": "table",
       "columns": [
         "코드",

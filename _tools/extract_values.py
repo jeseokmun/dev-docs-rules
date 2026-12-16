@@ -112,14 +112,14 @@ def parse_md_table(tlines: list[str]) -> list[list[str]]:
 def map_dev10(product, sections) -> dict:
     values: dict = {"product": product or "", "meta": {}, "open": []}
     label_map = {
-        "＊ 한 줄 소개": ("one_liner", "string"),
-        "○ 왜 필요한가": ("why", "kv"),
-        "＊ 누구를 위한가": ("audience", "kv"),
-        "＊ 핵심 기능": ("features", "features"),
-        "＊ 실행·설치": ("run", "kv"),
-        "＊ 시스템 경계": ("boundary", "boundary"),
-        "○ 성공·검증": ("success", "table"),
-        "○ 관련 문서": ("related", "table"),
+        "한 줄 소개": ("one_liner", "string"),
+        "왜 필요한가": ("why", "kv"),
+        "누구를 위한가": ("audience", "kv"),
+        "핵심 기능": ("features", "features"),
+        "실행·설치": ("run", "kv"),
+        "시스템 경계": ("boundary", "boundary"),
+        "성공·검증": ("success", "table"),
+        "관련 문서": ("related", "table"),
         "미결": ("open", "open"),
     }
     for h, kind, payload in sections:
@@ -134,7 +134,7 @@ def map_dev10(product, sections) -> dict:
         key = None
         mode = None
         for lab, (k, m) in label_map.items():
-            if h == lab or h.startswith(lab):
+            if h == lab:
                 key, mode = k, m
                 break
         if key is None:
@@ -177,14 +177,14 @@ def map_dev10(product, sections) -> dict:
 def map_dev30(product, sections) -> dict:
     values: dict = {"product": product or "", "meta": {}, "open": []}
     label_map = {
-        "＊ 한 줄 구조 요약": ("summary", "string"),
-        "＊ 모듈/레이어": ("modules", "table"),
-        "＊ 구조도 (Mermaid)": ("mermaid", "mermaid"),
-        "＊ 의존 규칙": ("deps", "table"),
-        "＊ 건드리기 위험 구역": ("danger", "table"),
-        "○ 핵심 실행 흐름": ("flow", "table"),
-        "○ 데이터 위치": ("data", "table"),
-        "○ 관련 문서": ("related", "table"),
+        "한 줄 구조 요약": ("summary", "string"),
+        "모듈/레이어": ("modules", "table"),
+        "구조도 (Mermaid)": ("mermaid", "mermaid"),
+        "의존 규칙": ("deps", "table"),
+        "건드리기 위험 구역": ("danger", "table"),
+        "핵심 실행 흐름": ("flow", "table"),
+        "데이터 위치": ("data", "table"),
+        "관련 문서": ("related", "table"),
         "미결": ("open", "open"),
     }
     for h, kind, payload in sections:
@@ -197,7 +197,7 @@ def map_dev30(product, sections) -> dict:
             continue
         key = mode = None
         for lab, (k, m) in label_map.items():
-            if h == lab or h.startswith(lab):
+            if h == lab:
                 key, mode = k, m
                 break
         if key is None:

@@ -6,7 +6,7 @@
   "required": [
     {
       "id": "규칙",
-      "label": "＊ 규칙",
+      "label": "규칙",
       "type": "table",
       "columns": [
         "규칙",
@@ -19,7 +19,7 @@
   "optional": [
     {
       "id": "디렉터리_네이밍",
-      "label": "○ 디렉터리·네이밍",
+      "label": "디렉터리·네이밍",
       "type": "table",
       "columns": [
         "대상",
@@ -29,7 +29,7 @@
     },
     {
       "id": "관련_문서",
-      "label": "○ 관련 문서",
+      "label": "관련 문서",
       "type": "table",
       "columns": [
         "코드",

@@ -11,7 +11,9 @@ from docs_common import cli, read_text
 def check_links(package):
     fails = []
     for path in sorted(package.rglob("*.md")):
-        if any(p.startswith(".") for p in path.relative_to(package).parts):
+        parts = path.relative_to(package).parts
+        # Frozen compatibility fixtures are copies of another tree; their links are not ours.
+        if any(p.startswith(".") for p in parts) or parts[:2] == ("tests", "fixtures"):
             continue
         text = read_text(path)
         # Skip fenced code examples, including shell snippets with Markdown strings.

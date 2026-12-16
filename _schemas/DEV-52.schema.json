@@ -6,7 +6,7 @@
   "required": [
     {
       "id": "플래그",
-      "label": "＊ 플래그",
+      "label": "플래그",
       "type": "table",
       "columns": [
         "플래그",
@@ -20,7 +20,7 @@
   "optional": [
     {
       "id": "관련_코드",
-      "label": "○ 관련 코드",
+      "label": "관련 코드",
       "type": "table",
       "columns": [
         "종류",

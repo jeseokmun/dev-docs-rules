@@ -4,12 +4,12 @@ import re
 from docs_common import cells, escape_cell as esc, sections
 
 FIELDS = {
-    "DEV-10": {"one_liner": "＊ 한 줄 소개", "why": "○ 왜 필요한가", "audience": "＊ 누구를 위한가",
-               "features": "＊ 핵심 기능", "run": "＊ 실행·설치", "boundary": "＊ 시스템 경계",
-               "success": "○ 성공·검증", "related": "○ 관련 문서", "open": "미결"},
-    "DEV-30": {"summary": "＊ 한 줄 구조 요약", "modules": "＊ 모듈/레이어", "mermaid": "＊ 구조도 (Mermaid)",
-               "deps": "＊ 의존 규칙", "danger": "＊ 건드리기 위험 구역", "flow": "○ 핵심 실행 흐름",
-               "data": "○ 데이터 위치", "related": "○ 관련 문서", "open": "미결"},
+    "DEV-10": {"one_liner": "한 줄 소개", "why": "왜 필요한가", "audience": "누구를 위한가",
+               "features": "핵심 기능", "run": "실행·설치", "boundary": "시스템 경계",
+               "success": "성공·검증", "related": "관련 문서", "open": "미결"},
+    "DEV-30": {"summary": "한 줄 구조 요약", "modules": "모듈/레이어", "mermaid": "구조도 (Mermaid)",
+               "deps": "의존 규칙", "danger": "건드리기 위험 구역", "flow": "핵심 실행 흐름",
+               "data": "데이터 위치", "related": "관련 문서", "open": "미결"},
 }
 
 
@@ -76,7 +76,10 @@ def refresh_text(original, rendered, code, patch):
             replacement = replacements.get(label)
             if replacement is None:
                 raise ValueError("patch removes required content; use explicit manual edit")
-            raw = replacement.rstrip().replace("\n", newline) + newline * 2
+            # Keep the heading line as written; a 1.4 document keeps its ＊ or ○.
+            heading = raw.splitlines()[0]
+            content = replacement.split("\n", 1)[1] if "\n" in replacement else ""
+            raw = (heading + "\n" + content.rstrip()).replace("\n", newline) + newline * 2
         out.append(raw)
     for label in sorted(wanted - seen):
         if label not in replacements:

@@ -6,7 +6,7 @@
   "required": [
     {
       "id": "목표_비범위",
-      "label": "＊ 목표 / 비범위",
+      "label": "목표 / 비범위",
       "type": "table",
       "columns": [
         "구분",
@@ -16,7 +16,7 @@
     },
     {
       "id": "사실_추측_미결",
-      "label": "＊ 사실 · 추측 · 미결",
+      "label": "사실 · 추측 · 미결",
       "type": "table",
       "columns": [
         "종류",
@@ -26,7 +26,7 @@
     },
     {
       "id": "완료_조건",
-      "label": "＊ 완료 조건",
+      "label": "완료 조건",
       "type": "table",
       "columns": [
         "#",
@@ -36,7 +36,7 @@
     },
     {
       "id": "검증",
-      "label": "＊ 검증",
+      "label": "검증",
       "type": "table",
       "columns": [
         "#",
@@ -46,7 +46,7 @@
     },
     {
       "id": "금지",
-      "label": "＊ 금지",
+      "label": "금지",
       "type": "table",
       "columns": [
         "금지",
@@ -58,11 +58,29 @@
   "optional": [
     {
       "id": "관련",
-      "label": "○ 관련",
+      "label": "관련",
       "type": "table",
       "columns": [
         "종류",
         "링크"
+      ]
+    },
+    {
+      "id": "승격",
+      "label": "승격",
+      "type": "table",
+      "columns": [
+        "대상",
+        "내용"
+      ]
+    },
+    {
+      "id": "종료",
+      "label": "종료",
+      "type": "table",
+      "columns": [
+        "항목",
+        "내용"
       ]
     }
   ],

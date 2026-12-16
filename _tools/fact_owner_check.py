@@ -79,7 +79,7 @@ def ignored(rel):
     parts = Path(rel).parts
     if any(part.startswith(".") for part in parts):
         return True
-    if "_history" in parts:
+    if "_history" in parts or parts[:2] == ("tests", "fixtures"):
         return True
     return len(parts) >= 2 and parts[0] == "_tools" and parts[1] == "_fixtures"
 

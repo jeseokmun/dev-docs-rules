@@ -6,7 +6,7 @@
   "required": [
     {
       "id": "조사",
-      "label": "＊ 조사",
+      "label": "조사",
       "type": "table",
       "columns": [
         "질문",
@@ -17,7 +17,7 @@
     },
     {
       "id": "사실_vs_추측",
-      "label": "＊ 사실 vs 추측",
+      "label": "사실 vs 추측",
       "type": "table",
       "columns": [
         "종류",
@@ -26,7 +26,26 @@
       "min_rows": 1
     }
   ],
-  "optional": [],
+  "optional": [
+    {
+      "id": "승격",
+      "label": "승격",
+      "type": "table",
+      "columns": [
+        "대상",
+        "내용"
+      ]
+    },
+    {
+      "id": "종료",
+      "label": "종료",
+      "type": "table",
+      "columns": [
+        "항목",
+        "내용"
+      ]
+    }
+  ],
   "meta": [
     "상태",
     "코드",

@@ -43,7 +43,7 @@ def check_dev10(path: Path) -> list[dict]:
     if any("성공" in h or "검증" in h for h in hs):
         out.append(row("3 성공·검증 섹션", "PASS", "헤딩 존재(자동 테스트 연결은 SKIP)"))
     else:
-        out.append(row("3 성공·검증 섹션", "FAIL", "○ 성공·검증 헤딩 없음"))
+        out.append(row("3 성공·검증 섹션", "FAIL", "성공·검증 헤딩 없음"))
     out.append(row("3b 자동테스트 연결", "SKIP", "CI/테스트 파일 대조 없음"))
     # 4 관련 문서
     if any("관련" in h for h in hs) and ("DEV-20" in t or "DEV-30" in t):

@@ -6,7 +6,7 @@
   "required": [
     {
       "id": "수집_처리",
-      "label": "＊ 수집·처리",
+      "label": "수집·처리",
       "type": "table",
       "columns": [
         "수집",
@@ -18,7 +18,7 @@
     },
     {
       "id": "제3자_제공",
-      "label": "＊ 제3자 제공",
+      "label": "제3자 제공",
       "type": "table",
       "columns": [
         "대상",
@@ -30,7 +30,7 @@
     },
     {
       "id": "동의",
-      "label": "＊ 동의",
+      "label": "동의",
       "type": "table",
       "columns": [
         "시점",
@@ -41,7 +41,7 @@
     },
     {
       "id": "금지",
-      "label": "＊ 금지",
+      "label": "금지",
       "type": "table",
       "columns": [
         "금지",
@@ -53,7 +53,7 @@
   "optional": [
     {
       "id": "분류",
-      "label": "○ 분류",
+      "label": "분류",
       "type": "table",
       "columns": [
         "데이터",
@@ -63,7 +63,7 @@
     },
     {
       "id": "관련_문서",
-      "label": "○ 관련 문서",
+      "label": "관련 문서",
       "type": "table",
       "columns": [
         "코드",

@@ -6,13 +6,13 @@
   "required": [
     {
       "id": "개요",
-      "label": "＊ 개요",
+      "label": "개요",
       "type": "string",
       "min": 1
     },
     {
       "id": "엔드포인트",
-      "label": "＊ 엔드포인트",
+      "label": "엔드포인트",
       "type": "table",
       "columns": [
         "메서드",
@@ -23,7 +23,7 @@
     },
     {
       "id": "요청",
-      "label": "＊ 요청",
+      "label": "요청",
       "type": "table",
       "columns": [
         "위치",
@@ -36,7 +36,7 @@
     },
     {
       "id": "응답",
-      "label": "＊ 응답",
+      "label": "응답",
       "type": "table",
       "columns": [
         "필드",
@@ -47,7 +47,7 @@
     },
     {
       "id": "에러",
-      "label": "＊ 에러",
+      "label": "에러",
       "type": "table",
       "columns": [
         "코드",
@@ -57,7 +57,7 @@
     },
     {
       "id": "인증",
-      "label": "＊ 인증",
+      "label": "인증",
       "type": "table",
       "columns": [
         "방식",
@@ -69,7 +69,7 @@
   "optional": [
     {
       "id": "버전_호환",
-      "label": "○ 버전·호환",
+      "label": "버전·호환",
       "type": "table",
       "columns": [
         "항목",
@@ -78,7 +78,7 @@
     },
     {
       "id": "관련_문서",
-      "label": "○ 관련 문서",
+      "label": "관련 문서",
       "type": "table",
       "columns": [
         "코드",

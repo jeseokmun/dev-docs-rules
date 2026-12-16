@@ -9,7 +9,7 @@
 | 비범위 | 절차, 화면 문구(DEV-28), 요구의 본문(DEV-20) |
 | 관련 문서 | 아래 관련 문서 표 |
 
-## ＊ 용어
+## 용어
 | 용어 | 뜻 | 주인 |
 |---|---|---|
 | streak | 문장은 HC-STREAK | `DEV-30-구조명세서.HabitCheck.md` |
@@ -25,7 +25,7 @@
 | 라이선스 식별자 | HC-LEGAL | `_schemas/fact-owners.json`의 그 id. 주인 파일은 없다 |
 | 알림 채널 | HC-CHANNEL | `_schemas/fact-owners.json`의 그 id. 주인 파일은 없다 |
 
-## ○ 관련 문서
+## 관련 문서
 | 코드 | 경로 |
 |---|---|
 | DEV-10 | `DEV-10-개요서.HabitCheck.md` |

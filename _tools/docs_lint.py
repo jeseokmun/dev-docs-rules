@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import sys
 
-from docs_common import body, cli, config, load_object, placeholder, read_text, run, sections, tables
+from docs_common import body, cli, column_name, config, load_object, placeholder, read_text, run, sections, tables
 
 SECRET = re.compile(r"""(?:api[_-]?key|password|secret|token)\s*[:=]\s*["']?[^\s"'|]{8,}|sk-[A-Za-z0-9_-]{10,}|Bearer\s+[A-Za-z0-9._-]{12,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----""", re.I)
 PKG = Path(__file__).resolve().parents[1]
@@ -70,12 +70,22 @@ def quantity_tokens(text):
     return {re.sub(r"\s+", "", token) for token in QUANTITY.findall(text)}
 
 
+def column_names(headers):
+    return [column_name(header) for header in headers]
+
+
+def blank_allowed(header, field):
+    """A blank or placeholder cell is fine in 비고, a 1.4 □ column, or a schema optional column."""
+    name = column_name(header)
+    return name == "비고" or "□" in header or name in (field or {}).get("optional_columns", [])
+
+
 def goal_copy(goal_text, scenario_text):
     """A scenario measure must not repeat a number from the goal column."""
     found = list(tables(goal_text))
-    if not found or "목표" not in found[0][0]:
+    if not found or "목표" not in column_names(found[0][0]):
         return False
-    index = found[0][0].index("목표")
+    index = column_names(found[0][0]).index("목표")
     goals = set()
     for row in found[0][1]:
         if index < len(row):
@@ -83,9 +93,9 @@ def goal_copy(goal_text, scenario_text):
     if not goals:
         return False
     scenario = list(tables(scenario_text))
-    if not scenario or "측정" not in scenario[0][0]:
+    if not scenario or "측정" not in column_names(scenario[0][0]):
         return False
-    measure = scenario[0][0].index("측정")
+    measure = column_names(scenario[0][0]).index("측정")
     for row in scenario[0][1]:
         if measure < len(row) and quantity_tokens(row[measure]) & goals:
             return True
@@ -165,15 +175,16 @@ def check_file(path, schema, settings=None):
                 fails.append(f"MISSING_TABLE {path.name}: {label}")
                 continue
             headers, rows = found[0]
+            names = column_names(headers)
             expected = ["구분", "내용"] if kind == "kv_rows" else field.get("columns", [])
-            if headers != expected:
+            if names != expected:
                 fails.append(f"TABLE_COLUMNS {path.name}: {label}")
             if len(rows) < field.get("min_rows", 1):
                 fails.append(f"MIN_ROWS {path.name}: {label}")
             for row in rows:
                 if len(row) != len(headers):
                     fails.append(f"TABLE_WIDTH {path.name}: {label}")
-                elif any(placeholder(c) for h, c in zip(headers, row) if h != "비고" and "□" not in h):
+                elif any(placeholder(c) for h, c in zip(headers, row) if not blank_allowed(h, field)):
                     fails.append(f"FAKEFILL {path.name}: {label}")
             if kind == "kv_rows":
                 keys = {r[0] for r in rows if r}
@@ -182,16 +193,16 @@ def check_file(path, schema, settings=None):
                 if field.get("min_rows", 1) >= len(field.get("keys", [])):
                     if not set(field.get("keys", [])) <= keys:
                         fails.append(f"MISSING_KEYS {path.name}: {label}")
-            if headers == expected:
+            if names == expected:
                 for name, words in (field.get("column_keys") or {}).items():
-                    if name not in headers:
+                    if name not in names:
                         continue
-                    index = headers.index(name)
+                    index = names.index(name)
                     for row in rows:
                         if index < len(row) and row[index] not in words:
                             fails.append(f"COLUMN_VALUE {path.name}: {label}")
     if schema.get("code") == "DEV-50":
-        claim = "\n".join(contents.get(label, "") for label in ("＊ 제목", "＊ 결정"))
+        claim = "\n".join(contents.get(label, "") for label in ("제목", "결정"))
         state = meta.get("결정 상태", "").strip()
         if state == "proposed" and claims_accepted_now(claim):
             fails.append(f"STATUS_CONFLICT {path.name}")
@@ -199,8 +210,8 @@ def check_file(path, schema, settings=None):
             fails.append(f"STATUS_CONFLICT {path.name}")
     if schema.get("code") == "DEV-62":
         facts, guesses = [], []
-        found = list(tables(contents.get("＊ 사실 / 추측", "")))
-        if found and found[0][0][:2] == ["종류", "내용"]:
+        found = list(tables(contents.get("사실 / 추측", "")))
+        if found and column_names(found[0][0])[:2] == ["종류", "내용"]:
             for row in found[0][1]:
                 if len(row) < 2:
                     continue
@@ -208,9 +219,9 @@ def check_file(path, schema, settings=None):
                     facts.append(row[1])
                 elif row[0].strip() == "추측":
                     guesses.append(row[1])
-        case = list(tables(contents.get("＊ 사례", "")))
-        if case and "원인" in case[0][0]:
-            index = case[0][0].index("원인")
+        case = list(tables(contents.get("사례", "")))
+        if case and "원인" in column_names(case[0][0]):
+            index = column_names(case[0][0]).index("원인")
             for row in case[0][1]:
                 if index >= len(row):
                     continue
@@ -221,7 +232,7 @@ def check_file(path, schema, settings=None):
                     facts.append(cause)
         if any(fact_guess_conflict(fact, guess) for fact in facts for guess in guesses):
             fails.append(f"FACT_GUESS {path.name}")
-    if schema.get("code") == "DEV-68" and goal_copy(contents.get("＊ 목표 지표", ""), contents.get("○ 품질 시나리오", "")):
+    if schema.get("code") == "DEV-68" and goal_copy(contents.get("목표 지표", ""), contents.get("품질 시나리오", "")):
         fails.append(f"GOAL_COPY {path.name}")
     for field in schema.get("optional", []):
         allowed = field.get("column_keys")
@@ -232,24 +243,27 @@ def check_file(path, schema, settings=None):
             fails.append(f"MISSING_TABLE {path.name}: {field['label']}")
             continue
         headers, rows = found[0]
+        names = column_names(headers)
         expected = field.get("columns", [])
-        if headers != expected:
+        if names != expected:
             fails.append(f"TABLE_COLUMNS {path.name}: {field['label']}")
             continue
         for name, words in allowed.items():
-            if name not in headers:
+            if name not in names:
                 fails.append(f"TABLE_COLUMNS {path.name}: {field['label']}")
                 continue
-            index = headers.index(name)
+            index = names.index(name)
             for row in rows:
                 if index >= len(row) or row[index] not in words:
                     fails.append(f"COLUMN_VALUE {path.name}: {field['label']}")
-    for headers, rows in tables(text):
-        for row in rows:
-            if len(row) != len(headers):
-                fails.append(f"TABLE_WIDTH {path.name}")
-            elif any(not c for h, c in zip(headers, row) if h != "비고" and "□" not in h):
-                fails.append(f"EMPTY_CELL {path.name}")
+    fields = {f["label"]: f for f in schema.get("required", []) + schema.get("optional", [])}
+    for label, raw in blocks:
+        for headers, rows in tables(raw):
+            for row in rows:
+                if len(row) != len(headers):
+                    fails.append(f"TABLE_WIDTH {path.name}")
+                elif any(not c for h, c in zip(headers, row) if not blank_allowed(h, fields.get(label))):
+                    fails.append(f"EMPTY_CELL {path.name}")
     return list(dict.fromkeys(fails))
 
 

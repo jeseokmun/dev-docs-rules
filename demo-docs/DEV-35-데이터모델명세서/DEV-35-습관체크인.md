@@ -9,10 +9,10 @@
 | 비범위 | HTTP 페이로드(DEV-40), 원격 동기화(DEV-10), 엔진 선정(DEV-50) |
 | 관련 문서 | 아래 관련 문서 표 |
 
-## ＊ 개요
+## 개요
 로컬 DB에 습관(Habit)과 날짜별 체크인(CheckIn)만 저장한다. 계정 테이블은 DEV-10. 읽는 순서는 필드 표, 관계, 금지, 수명, 관계도, 미결이다. localDate는 달력 날짜다. HC-MIDNIGHT. 주인은 `../DEV-70-구현작업명세서/DEV-70-001-오늘체크-유스케이스.md`다. 지금 숫자로 확정된 제약은 PK, name not null, weeklyGoal 1 이상, unique(habitId, localDate)뿐이다.
 
-## ＊ 모델
+## 모델
 | 엔티티 | 필드 | 형 | 제약 |
 |---|---|---|---|
 | Habit | id | UUID | PK. UUID를 누가 만드는지는 미결 4 |
@@ -22,18 +22,18 @@
 | CheckIn | habitId | UUID | FK → Habit.id. ON DELETE는 미결 1이 닫힌 뒤에 적는다 |
 | CheckIn | localDate | date | unique(habitId, localDate). DEV-22 AC-2 |
 
-## ＊ 관계
+## 관계
 | 출발 | 도착 | 기수 | 설명 |
 |---|---|---|---|
 | Habit | CheckIn | 1:N | 한 습관의 날짜별 체크인. CheckIn.habitId가 Habit.id를 가리킨다 |
 
-## ＊ 금지
+## 금지
 | 금지 | 이유 |
 |---|---|
 | 서버 동기화 컬럼·리비전 | DEV-10, DEV-40 |
 | 서버로 보낼 개인정보 필드 | DEV-10, DEV-58 |
 
-## ○ 수명·삭제
+## 수명·삭제
 | 엔티티 | 보관 | 삭제 |
 |---|---|---|
 | Habit | 앱을 지울 때까지. DEV-10 | 습관 삭제 시 CheckIn을 같이 지울지, soft delete인지는 미결 1 |
@@ -57,7 +57,7 @@ erDiagram
 
 그림의 습관은 표의 Habit이고, 체크인은 표의 CheckIn이다. 이름 길이, weeklyGoal 상한, UUID 생성 주체는 미결 2–4이고, 그림은 그 값을 정하지 않는다.
 
-## ○ 관련 문서
+## 관련 문서
 | 코드 | 경로 |
 |---|---|
 | DEV-30 | `../DEV-30-구조명세서.md` |
