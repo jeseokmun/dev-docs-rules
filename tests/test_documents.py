@@ -543,7 +543,7 @@ class Documents(unittest.TestCase):
         path.write_text(original, encoding="utf-8")
         self.assertEqual(check_file(path, schema), [])
         echoed = original.replace(
-            "＊ 목표 지표의 체크 반영 행. 숫자를 이 칸에 다시 적지 않는다",
+            "「목표 지표」의 체크 반영 행으로 잰다",
             "1초 이내",
             1,
         )

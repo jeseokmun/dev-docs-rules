@@ -5,16 +5,16 @@
 | 상태 | draft |
 | 코드 | DEV-72 |
 | 마지막 갱신 | 2026-10-13 |
-| 범위 | HabitCheck 로컬 SQL 조사. 채택 상태는 `HC-DRIFT-STATE` (`_examples/DEV-50-로컬DB-drift.HabitCheck.md`). HC-DRIFT-VER |
-| 비범위 | 테이블 정의(DEV-35), 채택 상태는 `HC-DRIFT-STATE` (`_examples/DEV-50-로컬DB-drift.HabitCheck.md`) |
+| 범위 | HabitCheck 로컬 SQL 라이브러리 조사 |
+| 비범위 | 테이블 정의(DEV-35), 채택 결정(DEV-50) |
 | 관련 문서 | 아래 승격 표 |
 
-이 저장소에는 앱 코드와 `pubspec.lock`이 없다. 호환 사례 개수는 확인하지 않았다. HC-DRIFT-VER.
+이 저장소에는 앱 코드와 `pubspec.lock`이 없다. 호환 사례 개수와 쓸 drift 버전은 확인하지 않았다.
 
 ## 조사
 | 질문 | 조사결과 | 채택/기각 |
 |---|---|---|
-| 로컬 SQL 후보의 근거로 확인한 것은 무엇인가 | DEV-50의 이유는 컴파일 타임 타입과 마이그레이션 경로다. 환경 하한은 `HC-PLATFORM` (`_examples/DEV-10-개요서.HabitCheck.md`). HC-DRIFT-VER | 추가조사. 채택 상태는 `HC-DRIFT-STATE` (`_examples/DEV-50-로컬DB-drift.HabitCheck.md`). 이 칸은 그 문장을 다시 쓰지 않는다 |
+| 로컬 SQL 후보의 근거로 확인한 것은 무엇인가 | 후보를 고른 근거는 컴파일 타임 타입과 마이그레이션 경로다 (DEV-50). 환경 하한에서 동작하는지는 확인하지 않았다 (DEV-10) | 추가조사 |
 
 ## 사실 vs 추측
 | 종류 | 내용 |
@@ -26,7 +26,7 @@
 ## 승격
 | 대상 | 내용 |
 |---|---|
-| DEV-50 | 상태는 `HC-DRIFT-STATE` (`_examples/DEV-50-로컬DB-drift.HabitCheck.md`). 이 조사는 그 기록의 입력이다 |
+| DEV-50 | 이 조사는 로컬 DB 라이브러리 결정의 입력이다 |
 
 ## 종료
 | 항목 | 내용 |
@@ -43,4 +43,4 @@
 ## 미결
 | ID | 미결 | 다음에 할 일 |
 |---|---|---|
-| 1 | 스파이크 날짜는 아직 없다. HC-DRIFT-VER | DEV-50 미결이 닫히면 조사결과의 버전 칸을 그 기록에 맞춘다 |
+| 1 | 스파이크 날짜와 쓸 drift 버전이 아직 없다 | DEV-50의 미결이 닫히면 조사결과를 그 기록에 맞춘다 |
