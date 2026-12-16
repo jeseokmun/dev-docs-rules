@@ -24,7 +24,7 @@ def collect(package):
     ]
     rows = []
     for name, command in commands:
-        r = run(command)
+        r = run(command, timeout=600 if name == "tests" else 60)
         detail = (r.stdout + r.stderr).strip()
         ok = r.returncode == 0
         rows.append(dict(name=name, ok=ok, detail=detail))

@@ -38,10 +38,10 @@ def escape_cell(value):
     return text or "—"
 
 
-def run(command):
+def run(command, timeout=60):
     env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
     return subprocess.run(command, capture_output=True, text=True,
-                          encoding="utf-8", env=env, timeout=60)
+                          encoding="utf-8", env=env, timeout=timeout)
 
 
 def atomic_write(path, text):
