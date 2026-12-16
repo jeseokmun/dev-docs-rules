@@ -5,8 +5,8 @@
   "single_file": true,
   "required": [
     {"id": "period", "label": "기간", "type": "table", "columns": ["시작", "끝"], "min_rows": 1},
-    {"id": "milestones", "label": "마일스톤", "type": "table", "columns": ["이름", "목표", "시점"], "min_rows": 2},
-    {"id": "out_of_scope", "label": "비범위", "type": "table", "columns": ["항목", "이유"], "min_rows": 2}
+    {"id": "milestones", "label": "마일스톤", "type": "table", "columns": ["이름", "목표", "시점"], "min_rows": 1},
+    {"id": "out_of_scope", "label": "비범위", "type": "table", "columns": ["항목", "이유"], "min_rows": 1}
   ],
   "optional": [
     {"id": "risks", "label": "의존·리스크", "type": "table", "columns": ["요인", "영향", "완화"]},

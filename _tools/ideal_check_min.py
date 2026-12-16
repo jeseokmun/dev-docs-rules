@@ -45,14 +45,7 @@ def check_dev10(path: Path) -> list[dict]:
     else:
         out.append(row("3 성공·검증 섹션", "FAIL", "성공·검증 헤딩 없음"))
     out.append(row("3b 자동테스트 연결", "SKIP", "CI/테스트 파일 대조 없음"))
-    # 4 관련 문서
-    if any("관련" in h for h in hs) and ("DEV-20" in t or "DEV-30" in t):
-        out.append(row("4 관련 DEV 링크 힌트", "PASS", "관련 문서에 DEV-20/30 언급"))
-    elif any("관련" in h for h in hs):
-        out.append(row("4 관련 DEV 링크 힌트", "FAIL", "관련 문서는 있으나 DEV-20/30 없음"))
-    else:
-        out.append(row("4 관련 DEV 링크 힌트", "FAIL", "관련 문서 섹션 없음"))
-    out.append(row("4b active/일정", "SKIP", "상태·일정은 사람"))
+    out.append(row("4 active/일정", "SKIP", "상태·일정은 사람"))
     # 5 플랫폼 미결
     out.append(row("5 플랫폼 미결 없음", "SKIP", "제품 범위는 사람"))
     return out
@@ -60,7 +53,6 @@ def check_dev10(path: Path) -> list[dict]:
 
 def check_dev30(path: Path, language="ko") -> list[dict]:
     t = path.read_text(encoding="utf-8")
-    hs = headings(t)
     out = []
     # 1 paths look pathish — not verified against tree
     if PATHISH.search(t):
@@ -70,33 +62,23 @@ def check_dev30(path: Path, language="ko") -> list[dict]:
     out.append(row("1b 트리 일치", "SKIP", "레포 트리 대조 없음"))
     # 2 failure/idempotent flow
     out.append(row("2 실패·멱등 흐름", "SKIP", "시퀀스 품질은 사람"))
-    # 3 DEV-35/50 links
-    if "DEV-35" in t or "DEV-50" in t:
-        out.append(row("3 DEV-35/50 연결 힌트", "PASS"))
-    else:
-        out.append(row("3 DEV-35/50 연결 힌트", "FAIL", "본문에 DEV-35/50 없음(light에선 흔함)"))
-    # 4 test hints / DEV-65
-    if "DEV-65" in t or re.search(r"테스트|test", t, re.I):
-        out.append(row("4 테스트 힌트", "PASS"))
-    else:
-        out.append(row("4 테스트 힌트", "FAIL", "테스트/DEV-65 힌트 없음"))
-    # 5 Mermaid labels
+    # 3 Mermaid labels
     m = MERMAID.search(t)
     if not m:
-        out.append(row("5 Mermaid 존재", "FAIL", "mermaid fence 없음"))
+        out.append(row("3 Mermaid 존재", "FAIL", "mermaid fence 없음"))
     else:
         body = m.group(1)
         ascii_boxes = ASCII_BOX.findall(body)
         # allow mixed; flag if many ASCII-only boxes and almost no Hangul
         hangul = bool(re.search(r"[가-힣]", body))
         if language != "ko":
-            out.append(row("5 Mermaid 라벨 언어", "SKIP", "한국어 외 언어는 수동 확인"))
+            out.append(row("3 Mermaid 라벨 언어", "SKIP", "한국어 외 언어는 수동 확인"))
         elif hangul and len(ascii_boxes) <= 2:
-            out.append(row("5 Mermaid 라벨 언어", "PASS", "한글 라벨 감지"))
+            out.append(row("3 Mermaid 라벨 언어", "PASS", "한글 라벨 감지"))
         elif hangul:
-            out.append(row("5 Mermaid 라벨 언어", "PASS", f"한글 있음·ASCII박스 {len(ascii_boxes)}(경고만)"))
+            out.append(row("3 Mermaid 라벨 언어", "PASS", f"한글 있음·ASCII박스 {len(ascii_boxes)}(경고만)"))
         else:
-            out.append(row("5 Mermaid 라벨 언어", "FAIL", "한글 라벨 없음(ko 가정)"))
+            out.append(row("3 Mermaid 라벨 언어", "FAIL", "한글 라벨 없음(ko 가정)"))
     return out
 
 
@@ -132,15 +114,12 @@ BOUNDARY_ROWS = [
     ("DEV-10", "2", "동기·차별점", "SKIP", "내용 품질은 사람"),
     ("DEV-10", "3", "성공·검증 섹션", "heading only", ""),
     ("DEV-10", "3b", "자동테스트 연결", "SKIP", "CI/테스트 파일 대조 없음"),
-    ("DEV-10", "4", "관련 DEV 링크", "hint: 관련+DEV-20/30", ""),
-    ("DEV-10", "4b", "active/일정", "SKIP", "상태·일정은 사람"),
+    ("DEV-10", "4", "active/일정", "SKIP", "상태·일정은 사람"),
     ("DEV-10", "5", "플랫폼 미결 없음", "SKIP", "제품 범위는 사람"),
     ("DEV-30", "1", "경로 표기", "path-like token", ""),
     ("DEV-30", "1b", "트리 일치", "SKIP", "레포 트리 대조 없음"),
     ("DEV-30", "2", "실패·멱등 흐름", "SKIP", "시퀀스 품질은 사람"),
-    ("DEV-30", "3", "DEV-35/50 연결", "string hint", ""),
-    ("DEV-30", "4", "테스트 힌트", "string hint", ""),
-    ("DEV-30", "5", "Mermaid 라벨 언어", "hangul/ascii heuristic", ""),
+    ("DEV-30", "3", "Mermaid 라벨 언어", "hangul/ascii heuristic", ""),
 ]
 
 

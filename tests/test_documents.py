@@ -143,10 +143,14 @@ class Documents(unittest.TestCase):
         self.assertEqual(extract(text, "DEV-10")["one_liner"], self.v10["one_liner"])
 
     def test_too_few_rows(self):
-        # Preserve the heading with a two-row table to test the checker, not renderer.
+        # Preserve the heading and table header, and drop rows, to test the checker, not renderer.
         text = render_dev10(self.s10, self.v10)
-        text = text.replace("| 3 | " + self.v10["features"][2] + " |\n", "").replace("| 4 | " + self.v10["features"][3] + " |\n", "")
+        rows = [f"| {i} | {feature} |\n" for i, feature in enumerate(self.v10["features"], 1)]
+        for row in rows[1:]:
+            text = text.replace(row, "")
         self.p10.write_text(text, encoding="utf-8")
+        self.assertEqual(check_file(self.p10, self.s10), [])
+        self.p10.write_text(text.replace(rows[0], ""), encoding="utf-8")
         self.fail_has(self.p10, self.s10, "MIN_ROWS")
 
     def test_missing_audience_role(self):

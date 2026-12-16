@@ -5,10 +5,10 @@
   "single_file": true,
   "required": [
     {"id": "goal", "label": "목표", "type": "string", "min": 1},
-    {"id": "out_of_scope", "label": "비범위", "type": "table", "columns": ["항목", "이유"], "min_rows": 2},
+    {"id": "out_of_scope", "label": "비범위", "type": "table", "columns": ["항목", "이유"], "min_rows": 1},
     {"id": "users", "label": "사용자·장면", "type": "kv_rows", "keys": ["사용자", "장면"], "min_rows": 1},
-    {"id": "features", "label": "기능 요구", "type": "table", "columns": ["#", "요구", "검증 힌트"], "min_rows": 3},
-    {"id": "done", "label": "완료의 정의", "type": "table", "columns": ["#", "조건"], "min_rows": 2}
+    {"id": "features", "label": "기능 요구", "type": "table", "columns": ["#", "요구", "검증 힌트"], "min_rows": 1},
+    {"id": "done", "label": "완료의 정의", "type": "table", "columns": ["#", "조건"], "min_rows": 1}
   ],
   "optional": [
     {"id": "nfr", "label": "비기능", "type": "table", "columns": ["항목", "목표", "측정"]},

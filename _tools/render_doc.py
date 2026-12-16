@@ -17,6 +17,12 @@ def table(headers, rows):
         lines.append("| " + " | ".join(cells) + " |")
     return "\n".join(lines)
 
+def min_rows(schema, field_id):
+    for field in schema.get("required", []):
+        if field.get("id") == field_id:
+            return field.get("min_rows", 1)
+    return 1
+
 def kv_rows(keys, data: dict):
     rows = []
     for k in keys:
@@ -60,7 +66,7 @@ def render_dev10(schema, values):
     need("audience", "누구를 위한가", kv_rows(["사용자", "비사용자"], aud))
 
     feats = values.get("features") or []
-    if len(feats) >= 3:
+    if len(feats) >= min_rows(schema, "features"):
         rows = []
         for i, f in enumerate(feats, 1):
             if isinstance(f, dict):
@@ -75,7 +81,7 @@ def render_dev10(schema, values):
     need("run", "실행·설치", kv_rows(["개발", "사용자", "환경"], run) if any(run.get(k) for k in ["개발","사용자","환경"]) else None)
 
     bound = values.get("boundary") or []
-    if len(bound) >= 2:
+    if len(bound) >= min_rows(schema, "boundary"):
         rows = [{"하지 않는 것": b.get("하지 않는 것", b.get("item","")), "이유": b.get("이유", b.get("reason",""))} for b in bound]
         need("boundary", "시스템 경계", table(["하지 않는 것", "이유"], rows))
     else:
@@ -115,7 +121,7 @@ def render_dev30(schema, values):
     need("한 줄 구조 요약", esc(values["summary"]) if values.get("summary") else None)
 
     mods = values.get("modules") or []
-    if len(mods) >= 3:
+    if len(mods) >= min_rows(schema, "modules"):
         rows = [{"모듈": m.get("모듈",""), "책임": m.get("책임",""), "비고": m.get("비고","")} for m in mods]
         need("모듈/레이어", table(["모듈", "책임", "비고"], rows))
     else:
@@ -128,7 +134,7 @@ def render_dev30(schema, values):
         need("구조도 (Mermaid)", None)
 
     deps = values.get("deps") or []
-    if len(deps) >= 2:
+    if len(deps) >= min_rows(schema, "deps"):
         rows = [{"방향": d.get("방향",""), "허용?": d.get("허용?",""), "설명": d.get("설명","")} for d in deps]
         need("의존 규칙", table(["방향", "허용?", "설명"], rows))
     else:

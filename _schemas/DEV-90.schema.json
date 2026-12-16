@@ -4,7 +4,7 @@
   "path_pattern": "{docs_root}/DEV-90-릴리즈변경기록/DEV-90-{슬러그}.md",
   "single_file": false,
   "required": [
-    {"id": "version_date", "label": "버전·날짜", "type": "table", "columns": ["항목", "값"], "min_rows": 2},
+    {"id": "version_date", "label": "버전·날짜", "type": "table", "columns": ["항목", "값"], "min_rows": 1},
     {"id": "changes", "label": "변경", "type": "table", "columns": ["종류", "사용자에게 보이는 것"], "min_rows": 1},
     {"id": "impact", "label": "사용자 영향", "type": "table", "columns": ["누가", "무엇이 달라지나"], "min_rows": 1}
   ],

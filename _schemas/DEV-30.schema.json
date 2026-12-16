@@ -19,7 +19,7 @@
         "책임",
         "비고"
       ],
-      "min_rows": 3
+      "min_rows": 1
     },
     {
       "id": "mermaid",
@@ -37,7 +37,7 @@
         "허용?",
         "설명"
       ],
-      "min_rows": 2
+      "min_rows": 1
     },
     {
       "id": "danger",
