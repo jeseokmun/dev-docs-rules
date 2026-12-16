@@ -16,13 +16,15 @@
 |---|---|---|
 | 규칙 | 사람이 따르는 문서 규칙과 유형 34종의 목록 | `DEV-CONSTITUTION.md` |
 | 템플릿 | 유형별로 독자가 물을 질문, 쓰는 법, 복사용 본문 | `_templates/` |
-| 스키마 | 유형별 필수 절, 표의 열 이름, 최소 행, 헤더 키. 필수 절이나 열을 바꿀 때 고치는 곳 | `_schemas/DEV-{번호}.schema.json`. `_templates/`, `_examples/`, `demo-docs/`에서 같은 `DEV-{번호}`로 시작하는 파일이나 폴더를 같이 고친다. DEV-10·30의 열 이름은 `_tools/render_doc.py`, `_tools/extract_values.py`에도 있다 |
+| 스키마 | 유형별 필수 절, 표의 열 이름, 최소 행, 헤더 키. 필수 절이나 열을 바꿀 때 고치는 곳 | `_schemas/DEV-{번호}.schema.json` |
 | 문서 검사 | 문서 폴더를 스키마와 대조해 실패 목록을 낸다. 새 실패 조건을 넣을 때 고치는 곳 | `_tools/docs_lint.py` |
 | 초안·갱신 | 값 JSON으로 개요서·구조명세서를 만들거나, 기존 문서의 지정한 절만 바꾼다 | 파일별 역할은 그림 아래 표에 있다 |
 | 패키지 검사 | 이 저장소 자신을 본다: 템플릿과 스키마의 일치, 예제, 템플릿의 모양, 링크, 예제 사이의 사실 일치 | `_tools/schema_sync_check.py`, `_tools/sample_schema_check.py`, `_tools/template_shape_check.py`, `_tools/template_unknown_check.py`, `_tools/check_links.py`, `_tools/fact_owner_check.py` |
 | 회귀 실행기 | 패키지 검사, 예제 폴더와 `docs/`의 문서 검사, 테스트를 차례로 돌려 한 줄 요약을 낸다 | `_tools/regress_docs_pipeline.py`. `_tools/quality_regress_check.py`는 같은 것을 부르는 옛 이름 |
 | 보조 도구 | 더 손볼 곳의 힌트를 내거나, 프로젝트에 적용하기 전에 준비됐는지 읽기 전용으로 본다 | `_tools/ideal_check_min.py`, `_tools/plant_light_preflight.py` |
 | 공용 함수 | 마크다운을 절과 표로 읽기, `DOC-CONFIG.md` 읽기, 파일을 한 번에 저장하기, 하위 명령 실행 | `_tools/docs_common.py`. 위의 스크립트들이 import한다 |
+
+스키마의 절이나 열을 바꾸면 `_templates/`, `_examples/`, `demo-docs/`에서 같은 `DEV-{번호}`로 시작하는 파일이나 폴더를 같이 고친다. DEV-10·30의 열 이름은 `_tools/render_doc.py`와 `_tools/extract_values.py`에도 있다.
 
 ## 구조도 (Mermaid)
 화살표는 부르거나 읽는 방향이다.
@@ -115,4 +117,4 @@ flowchart TD
 ## 미결
 | ID | 내용 |
 |---|---|
-| 1 | 없는 사실: `_tools/test_fact_owner_check.py`를 `tests/` 밖에 둔 이유. 회귀는 `tests/`만 돌려서 이 파일은 실행되지 않는다. 다음 행동: 저장소 소유자에게 묻고, 이유가 없으면 `tests/`로 옮긴다. |
+| 1 | 없는 사실: 회귀가 돌리지 않는 `_tools/test_fact_owner_check.py`를 `tests/` 밖에 둔 이유. 다음 행동: 저장소 소유자에게 묻고, 이유가 없으면 `tests/`로 옮긴다. |
