@@ -6,13 +6,13 @@
   "required": [
     {
       "id": "톤",
-      "label": "＊ 톤",
+      "label": "톤",
       "type": "string",
       "min": 1
     },
     {
       "id": "문구",
-      "label": "＊ 문구",
+      "label": "문구",
       "type": "table",
       "columns": [
         "키",
@@ -23,7 +23,7 @@
     },
     {
       "id": "금지",
-      "label": "＊ 금지",
+      "label": "금지",
       "type": "table",
       "columns": [
         "금지",
@@ -35,7 +35,7 @@
   "optional": [
     {
       "id": "i18n",
-      "label": "○ i18n",
+      "label": "i18n",
       "type": "table",
       "columns": [
         "항목",
@@ -44,7 +44,7 @@
     },
     {
       "id": "관련_문서",
-      "label": "○ 관련 문서",
+      "label": "관련 문서",
       "type": "table",
       "columns": [
         "코드",

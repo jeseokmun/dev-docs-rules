@@ -6,7 +6,7 @@
   "required": [
     {
       "id": "saas",
-      "label": "＊ SaaS",
+      "label": "SaaS",
       "type": "table",
       "columns": [
         "SaaS",
@@ -18,7 +18,7 @@
     },
     {
       "id": "연동",
-      "label": "＊ 연동",
+      "label": "연동",
       "type": "table",
       "columns": [
         "항목",
@@ -30,7 +30,7 @@
   "optional": [
     {
       "id": "한도_요금",
-      "label": "○ 한도·요금",
+      "label": "한도·요금",
       "type": "table",
       "columns": [
         "항목",
@@ -40,7 +40,7 @@
     },
     {
       "id": "관련_문서",
-      "label": "○ 관련 문서",
+      "label": "관련 문서",
       "type": "table",
       "columns": [
         "코드",

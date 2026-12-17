@@ -6,7 +6,7 @@
   "required": [
     {
       "id": "관측",
-      "label": "＊ 관측",
+      "label": "관측",
       "type": "table",
       "columns": [
         "신호",
@@ -20,7 +20,7 @@
   "optional": [
     {
       "id": "대시보드",
-      "label": "○ 대시보드",
+      "label": "대시보드",
       "type": "table",
       "columns": [
         "이름",

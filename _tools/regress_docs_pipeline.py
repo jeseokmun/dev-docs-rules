@@ -16,14 +16,16 @@ def collect(package):
         ("schema_sync", [sys.executable, str(tool / "schema_sync_check.py"), "--package", str(package), "--summary-only"]),
         ("sample_schema", [sys.executable, str(tool / "sample_schema_check.py"), "--package", str(package), "--summary-only"]),
         ("demo_full", [sys.executable, str(tool / "docs_lint.py"), str(package / "demo-docs"), "--package", str(package), "--skip-schema-sync", "--summary-only"]),
+        ("self_docs", [sys.executable, str(tool / "docs_lint.py"), str(package / "docs"), "--package", str(package), "--repo", str(package), "--skip-schema-sync", "--summary-only"]),
         ("links", [sys.executable, str(tool / "check_links.py"), "--package", str(package)]),
         ("fact_owners", [sys.executable, str(tool / "fact_owner_check.py"), "--package", str(package), "--summary-only"]),
         ("template_unknown", [sys.executable, str(tool / "template_unknown_check.py"), "--package", str(package), "--summary-only"]),
+        ("template_shape", [sys.executable, str(tool / "template_shape_check.py"), "--package", str(package), "--summary-only"]),
         ("tests", [sys.executable, "-m", "unittest", "discover", "-s", str(package / "tests"), "-v"]),
     ]
     rows = []
     for name, command in commands:
-        r = run(command)
+        r = run(command, timeout=600 if name == "tests" else 60)
         detail = (r.stdout + r.stderr).strip()
         ok = r.returncode == 0
         rows.append(dict(name=name, ok=ok, detail=detail))

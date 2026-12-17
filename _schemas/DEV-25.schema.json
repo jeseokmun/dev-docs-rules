@@ -6,13 +6,13 @@
   "required": [
     {
       "id": "화면_목적",
-      "label": "＊ 화면 목적",
+      "label": "화면 목적",
       "type": "string",
       "min": 1
     },
     {
       "id": "진입_이탈",
-      "label": "＊ 진입·이탈",
+      "label": "진입·이탈",
       "type": "table",
       "columns": [
         "구분",
@@ -22,7 +22,7 @@
     },
     {
       "id": "주요_ui_요소",
-      "label": "＊ 주요 UI 요소",
+      "label": "주요 UI 요소",
       "type": "table",
       "columns": [
         "요소",
@@ -32,7 +32,7 @@
     },
     {
       "id": "상태",
-      "label": "＊ 상태",
+      "label": "상태",
       "type": "table",
       "columns": [
         "상태",
@@ -44,7 +44,7 @@
   "optional": [
     {
       "id": "접근",
-      "label": "○ 접근",
+      "label": "접근",
       "type": "table",
       "columns": [
         "요소",
@@ -54,12 +54,21 @@
     },
     {
       "id": "흐름_mermaid",
-      "label": "○ 흐름 (Mermaid)",
+      "label": "흐름 (Mermaid)",
       "type": "string"
     },
     {
+      "id": "시안",
+      "label": "시안",
+      "type": "table",
+      "columns": [
+        "종류",
+        "링크"
+      ]
+    },
+    {
       "id": "관련_문서",
-      "label": "○ 관련 문서",
+      "label": "관련 문서",
       "type": "table",
       "columns": [
         "코드",

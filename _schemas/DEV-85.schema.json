@@ -6,7 +6,7 @@
   "required": [
     {
       "id": "식별",
-      "label": "＊ 식별",
+      "label": "식별",
       "type": "table",
       "columns": [
         "항목",
@@ -16,7 +16,7 @@
     },
     {
       "id": "짧은_설명",
-      "label": "＊ 짧은 설명",
+      "label": "짧은 설명",
       "type": "table",
       "columns": [
         "언어",
@@ -29,7 +29,7 @@
   "optional": [
     {
       "id": "긴_설명",
-      "label": "○ 긴 설명",
+      "label": "긴 설명",
       "type": "table",
       "columns": [
         "언어",

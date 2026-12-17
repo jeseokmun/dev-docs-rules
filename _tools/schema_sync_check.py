@@ -9,9 +9,10 @@ import re
 from docs_common import body, cli, load_object, read_text, sections, tables
 
 
-def headings(path):
-    # Templates intentionally wrap the copyable body in a markdown fence.
-    return re.findall(r"^##\s+(.+?)\s*$", read_text(path), re.M)
+def copy_body(template):
+    """Return the Markdown a writer copies out of the template, or None."""
+    match = re.search(r"```markdown\s*\n(.*?)\n```", template, re.S)
+    return match[1] if match else None
 
 
 def section_labels(schema):
@@ -44,30 +45,29 @@ def check_pair(schema_path, template_path):
     for f in fields:
         if f["type"] not in {"string", "table", "kv_rows", "numbered_rows", "mermaid", "table_or_mermaid"}:
             fails.append(f"UNKNOWN_FIELD_TYPE {code}: {f['id']}")
-    hs = headings(template_path)
-    for label in labels:
-        if hs.count(label) != 1:
-            fails.append(f"SCHEMA_NOT_IN_TEMPLATE_ONCE {code}: {label}")
-    req = {f["label"] for f in schema.get("required", [])}
-    opt = {f["label"] for f in schema.get("optional", [])}
-    for h in hs:
-        if h.startswith("＊") and h not in req:
-            fails.append(f"TEMPLATE_STAR_NOT_IN_SCHEMA_REQUIRED {code}: {h}")
-        if h.startswith("○") and h not in opt:
-            fails.append(f"TEMPLATE_OPT_NOT_IN_SCHEMA {code}: {h}")
-    template = read_text(template_path)
-    # Unwrap the copyable Markdown body before using the fence-aware parser.
-    match = re.search(r"```markdown\s*\n(.*?)\n```", template, re.S)
-    if not match:
+    # Headings are read only from the copyable body; the text around it is free.
+    copyable = copy_body(read_text(template_path))
+    if copyable is None:
         fails.append(f"MISSING_COPY_BODY {code}")
-    else:
-        blocks = {label: body(raw) for label, raw in sections(match[1])}
-        for field in schema.get("required", []):
-            if field["type"] in {"table", "numbered_rows", "kv_rows"}:
-                found = list(tables(blocks.get(field["label"], "")))
-                expected = ["구분", "내용"] if field["type"] == "kv_rows" else field["columns"]
-                if not found or found[0][0] != expected:
-                    fails.append(f"TEMPLATE_COLUMNS {code}: {field['label']}")
+        return fails
+    parsed = [(label, raw) for label, raw in sections(copyable) if label is not None]
+    found_labels = [label for label, _ in parsed]
+    for label in labels:
+        if found_labels.count(label) != 1:
+            fails.append(f"SCHEMA_NOT_IN_TEMPLATE_ONCE {code}: {label}")
+    for label, raw in parsed:
+        written = re.match(r"^##\s+(.+?)\s*$", raw.splitlines()[0])[1]
+        if written != label:
+            fails.append(f"TEMPLATE_HEADING_MARK {code}: {written}")
+        if label not in labels and label != "미결":
+            fails.append(f"TEMPLATE_HEADING_NOT_IN_SCHEMA {code}: {label}")
+    blocks = {label: body(raw) for label, raw in parsed}
+    for field in schema.get("required", []):
+        if field["type"] in {"table", "numbered_rows", "kv_rows"}:
+            found = list(tables(blocks.get(field["label"], "")))
+            expected = ["구분", "내용"] if field["type"] == "kv_rows" else field["columns"]
+            if not found or found[0][0] != expected:
+                fails.append(f"TEMPLATE_COLUMNS {code}: {field['label']}")
     return fails
 
 

@@ -38,10 +38,10 @@ def escape_cell(value):
     return text or "—"
 
 
-def run(command):
+def run(command, timeout=60):
     env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
     return subprocess.run(command, capture_output=True, text=True,
-                          encoding="utf-8", env=env, timeout=60)
+                          encoding="utf-8", env=env, timeout=timeout)
 
 
 def atomic_write(path, text):
@@ -61,8 +61,21 @@ def atomic_write(path, text):
             temp.unlink(missing_ok=True)
 
 
+def heading_label(text):
+    """Drop the leading ＊, ○ or □ that headings carried up to 1.4."""
+    return re.sub(r"^(?:[＊○□]\s*)+", "", text)
+
+
+def column_name(text):
+    """Drop the □ mark that optional column names carried up to 1.4."""
+    return text.replace("(□)", "").replace("□", "").strip()
+
+
 def sections(text):
-    """Return (H2 label or None, raw block); ignore headings inside fences."""
+    """Return (H2 label without marks or None, raw block); ignore headings inside fences.
+
+    Raw blocks keep the heading line exactly as written.
+    """
     blocks, label, buf, fence, length = [], None, [], None, 0
     for line in text.splitlines(keepends=True):
         match = re.match(r"^\s{0,3}(`{3,}|~{3,})(.*)$", line.rstrip())
@@ -75,7 +88,7 @@ def sections(text):
         heading = re.match(r"^##\s+(.+?)\s*$", line) if fence is None else None
         if heading:
             blocks.append((label, "".join(buf)))
-            label, buf = heading[1], []
+            label, buf = heading_label(heading[1]), []
         buf.append(line)
     blocks.append((label, "".join(buf)))
     return blocks

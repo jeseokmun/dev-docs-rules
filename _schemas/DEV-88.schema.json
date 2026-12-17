@@ -6,7 +6,7 @@
   "required": [
     {
       "id": "의존성_라이선스",
-      "label": "＊ 의존성·라이선스",
+      "label": "의존성·라이선스",
       "type": "table",
       "columns": [
         "패키지",
@@ -18,7 +18,7 @@
     },
     {
       "id": "고지_위치",
-      "label": "＊ 고지 위치",
+      "label": "고지 위치",
       "type": "table",
       "columns": [
         "위치",
@@ -30,7 +30,7 @@
   "optional": [
     {
       "id": "갱신_기준",
-      "label": "○ 갱신 기준",
+      "label": "갱신 기준",
       "type": "table",
       "columns": [
         "종류",
@@ -47,7 +47,7 @@
     },
     {
       "id": "생성_갱신",
-      "label": "○ 생성·갱신",
+      "label": "생성·갱신",
       "type": "table",
       "columns": [
         "방법",

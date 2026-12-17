@@ -6,7 +6,7 @@
   "required": [
     {
       "id": "환경",
-      "label": "＊ 환경",
+      "label": "환경",
       "type": "table",
       "columns": [
         "환경",
@@ -17,7 +17,7 @@
     },
     {
       "id": "배포_단계",
-      "label": "＊ 배포 단계",
+      "label": "배포 단계",
       "type": "table",
       "columns": [
         "순서",
@@ -29,7 +29,7 @@
     },
     {
       "id": "롤백",
-      "label": "＊ 롤백",
+      "label": "롤백",
       "type": "table",
       "columns": [
         "조건",
@@ -42,7 +42,7 @@
   "optional": [
     {
       "id": "승인",
-      "label": "○ 승인",
+      "label": "승인",
       "type": "table",
       "columns": [
         "무엇",
@@ -52,7 +52,7 @@
     },
     {
       "id": "장애시",
-      "label": "○ 장애시",
+      "label": "장애시",
       "type": "table",
       "columns": [
         "징후",

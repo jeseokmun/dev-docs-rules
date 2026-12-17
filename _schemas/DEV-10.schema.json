@@ -6,13 +6,13 @@
   "required": [
     {
       "id": "one_liner",
-      "label": "＊ 한 줄 소개",
+      "label": "한 줄 소개",
       "type": "string",
       "min": 1
     },
     {
       "id": "audience",
-      "label": "＊ 누구를 위한가",
+      "label": "누구를 위한가",
       "type": "kv_rows",
       "keys": [
         "사용자",
@@ -22,17 +22,17 @@
     },
     {
       "id": "features",
-      "label": "＊ 핵심 기능",
+      "label": "핵심 기능",
       "type": "numbered_rows",
       "columns": [
         "#",
         "사용자가 하는 일"
       ],
-      "min_rows": 3
+      "min_rows": 1
     },
     {
       "id": "run",
-      "label": "＊ 실행·설치",
+      "label": "실행·설치",
       "type": "kv_rows",
       "keys": [
         "개발",
@@ -43,19 +43,19 @@
     },
     {
       "id": "boundary",
-      "label": "＊ 시스템 경계",
+      "label": "시스템 경계",
       "type": "table",
       "columns": [
         "하지 않는 것",
         "이유"
       ],
-      "min_rows": 2
+      "min_rows": 1
     }
   ],
   "optional": [
     {
       "id": "why",
-      "label": "○ 왜 필요한가",
+      "label": "왜 필요한가",
       "type": "kv_rows",
       "keys": [
         "문제",
@@ -64,7 +64,7 @@
     },
     {
       "id": "success",
-      "label": "○ 성공·검증",
+      "label": "성공·검증",
       "type": "table",
       "columns": [
         "성공 모습",
@@ -73,7 +73,7 @@
     },
     {
       "id": "related",
-      "label": "○ 관련 문서",
+      "label": "관련 문서",
       "type": "table",
       "columns": [
         "코드",

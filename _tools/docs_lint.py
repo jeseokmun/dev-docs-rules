@@ -6,12 +6,16 @@ from datetime import date
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 
-from docs_common import body, cli, config, load_object, placeholder, read_text, run, sections, tables
+from docs_common import body, cli, column_name, config, load_object, placeholder, read_text, run, sections, tables
 
 SECRET = re.compile(r"""(?:api[_-]?key|password|secret|token)\s*[:=]\s*["']?[^\s"'|]{8,}|sk-[A-Za-z0-9_-]{10,}|Bearer\s+[A-Za-z0-9._-]{12,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----""", re.I)
 PKG = Path(__file__).resolve().parents[1]
+# Text that sample generators write. A document that still contains it was never filled in.
+SAMPLE_TEXT = ("가칭가", "확인할 대상이 없다. 다음 행동: 그 대상을 적는다")
+INLINE_CODE = re.compile(r"`([^`\n]+)`")
 # A proposed ADR may mention acceptance only as something still in the future.
 NOT_YET_ACCEPTED = re.compile(r"아니다|아님|아직|뒤에만|올린다|올리기|두지\s*않|후보")
 
@@ -70,12 +74,22 @@ def quantity_tokens(text):
     return {re.sub(r"\s+", "", token) for token in QUANTITY.findall(text)}
 
 
+def column_names(headers):
+    return [column_name(header) for header in headers]
+
+
+def blank_allowed(header, field):
+    """A blank or placeholder cell is fine in 비고, a 1.4 □ column, or a schema optional column."""
+    name = column_name(header)
+    return name == "비고" or "□" in header or name in (field or {}).get("optional_columns", [])
+
+
 def goal_copy(goal_text, scenario_text):
     """A scenario measure must not repeat a number from the goal column."""
     found = list(tables(goal_text))
-    if not found or "목표" not in found[0][0]:
+    if not found or "목표" not in column_names(found[0][0]):
         return False
-    index = found[0][0].index("목표")
+    index = column_names(found[0][0]).index("목표")
     goals = set()
     for row in found[0][1]:
         if index < len(row):
@@ -83,9 +97,9 @@ def goal_copy(goal_text, scenario_text):
     if not goals:
         return False
     scenario = list(tables(scenario_text))
-    if not scenario or "측정" not in scenario[0][0]:
+    if not scenario or "측정" not in column_names(scenario[0][0]):
         return False
-    measure = scenario[0][0].index("측정")
+    measure = column_names(scenario[0][0]).index("측정")
     for row in scenario[0][1]:
         if measure < len(row) and quantity_tokens(row[measure]) & goals:
             return True
@@ -106,6 +120,71 @@ def fact_guess_conflict(fact, guess):
     return bool(fact_cue and guess_cue and fact_cue != guess_cue)
 
 
+def outside_fences(text):
+    kept, fence, length = [], None, 0
+    for line in text.splitlines():
+        match = re.match(r"^\s{0,3}(`{3,}|~{3,})(.*)$", line.rstrip())
+        if match:
+            marker = match[1]
+            if fence is None:
+                fence, length = marker[0], len(marker)
+            elif marker[0] == fence and len(marker) >= length and not match[2].strip():
+                fence = None
+        elif fence is None:
+            kept.append(line)
+    return "\n".join(kept)
+
+
+def ignored_by_git(repo, candidate):
+    """True if .gitignore covers the path, read from the root or from a folder directly under it."""
+    bases = [""] + [p.name + "/" for p in sorted(repo.iterdir()) if p.is_dir() and not p.name.startswith(".")]
+    command = ["git", "-C", str(repo), "check-ignore", "--", *(base + candidate for base in bases)]
+    try:
+        return subprocess.run(command, capture_output=True, timeout=30).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def path_fails(path, repo):
+    """Report inline-code paths that start in a folder of repo and do not exist there."""
+    path, repo = Path(path), Path(repo)
+    fails = []
+    for token in INLINE_CODE.findall(outside_fences(read_text(path))):
+        if "/" not in token or re.search(r"[\s*<{…]|\.\.\.", token) or token.startswith(("/", "http")):
+            continue
+        candidate = re.sub(r"(?::\d+)+$", "", token.split("#", 1)[0])
+        first = candidate.split("/", 1)[0]
+        # Drive letters and URL schemes carry a colon; . and .. are relative to the document.
+        if ":" in candidate or first in ("", ".", "..") or not (repo / first).is_dir():
+            continue
+        # A file git ignores is made at run time, so its absence says nothing about the document.
+        if not (repo / candidate).exists() and not ignored_by_git(repo, candidate):
+            fails.append(f"PATH_NOT_FOUND {path.name}: {candidate}")
+    return list(dict.fromkeys(fails))
+
+
+def open_value(value):
+    return value.strip().strip("`_*").strip() == "미결"
+
+
+def open_required(path, schema):
+    """Count required sections, and cells in them, whose whole value is 미결."""
+    contents = {label: body(raw) for label, raw in sections(read_text(path)) if label is not None}
+    count = 0
+    for field in schema.get("required", []):
+        content = re.sub(r"<!--.*?-->", "", contents.get(field["label"], ""), flags=re.S)
+        if open_value(content):
+            count += 1
+            continue
+        for headers, rows in tables(content):
+            names = column_names(headers)
+            for row in rows:
+                # 종류 names the kind of row; a row of kind 미결 is not an unfilled cell.
+                count += sum(open_value(cell) for i, cell in enumerate(row)
+                             if i >= len(names) or names[i] != "종류")
+    return count
+
+
 def check_file(path, schema, settings=None):
     path = Path(path)
     if not path.is_file():
@@ -121,6 +200,8 @@ def check_file(path, schema, settings=None):
     contents = {label: body(raw).strip() for label, raw in blocks if label is not None}
     if SECRET.search(text):
         fails.append(f"SECRET_LIKE {path.name}")
+    if any(sample in text for sample in SAMPLE_TEXT):
+        fails.append(f"SAMPLE_LEFT {path.name}")
     meta_tables = list(tables(blocks[0][1]))
     meta = dict(meta_tables[0][1]) if meta_tables and all(len(r) == 2 for r in meta_tables[0][1]) else {}
     # Constitution §4 also permits a bullet header.
@@ -165,15 +246,16 @@ def check_file(path, schema, settings=None):
                 fails.append(f"MISSING_TABLE {path.name}: {label}")
                 continue
             headers, rows = found[0]
+            names = column_names(headers)
             expected = ["구분", "내용"] if kind == "kv_rows" else field.get("columns", [])
-            if headers != expected:
+            if names != expected:
                 fails.append(f"TABLE_COLUMNS {path.name}: {label}")
             if len(rows) < field.get("min_rows", 1):
                 fails.append(f"MIN_ROWS {path.name}: {label}")
             for row in rows:
                 if len(row) != len(headers):
                     fails.append(f"TABLE_WIDTH {path.name}: {label}")
-                elif any(placeholder(c) for h, c in zip(headers, row) if h != "비고" and "□" not in h):
+                elif any(placeholder(c) for h, c in zip(headers, row) if not blank_allowed(h, field)):
                     fails.append(f"FAKEFILL {path.name}: {label}")
             if kind == "kv_rows":
                 keys = {r[0] for r in rows if r}
@@ -182,16 +264,16 @@ def check_file(path, schema, settings=None):
                 if field.get("min_rows", 1) >= len(field.get("keys", [])):
                     if not set(field.get("keys", [])) <= keys:
                         fails.append(f"MISSING_KEYS {path.name}: {label}")
-            if headers == expected:
+            if names == expected:
                 for name, words in (field.get("column_keys") or {}).items():
-                    if name not in headers:
+                    if name not in names:
                         continue
-                    index = headers.index(name)
+                    index = names.index(name)
                     for row in rows:
                         if index < len(row) and row[index] not in words:
                             fails.append(f"COLUMN_VALUE {path.name}: {label}")
     if schema.get("code") == "DEV-50":
-        claim = "\n".join(contents.get(label, "") for label in ("＊ 제목", "＊ 결정"))
+        claim = "\n".join(contents.get(label, "") for label in ("제목", "결정"))
         state = meta.get("결정 상태", "").strip()
         if state == "proposed" and claims_accepted_now(claim):
             fails.append(f"STATUS_CONFLICT {path.name}")
@@ -199,8 +281,8 @@ def check_file(path, schema, settings=None):
             fails.append(f"STATUS_CONFLICT {path.name}")
     if schema.get("code") == "DEV-62":
         facts, guesses = [], []
-        found = list(tables(contents.get("＊ 사실 / 추측", "")))
-        if found and found[0][0][:2] == ["종류", "내용"]:
+        found = list(tables(contents.get("사실 / 추측", "")))
+        if found and column_names(found[0][0])[:2] == ["종류", "내용"]:
             for row in found[0][1]:
                 if len(row) < 2:
                     continue
@@ -208,9 +290,9 @@ def check_file(path, schema, settings=None):
                     facts.append(row[1])
                 elif row[0].strip() == "추측":
                     guesses.append(row[1])
-        case = list(tables(contents.get("＊ 사례", "")))
-        if case and "원인" in case[0][0]:
-            index = case[0][0].index("원인")
+        case = list(tables(contents.get("사례", "")))
+        if case and "원인" in column_names(case[0][0]):
+            index = column_names(case[0][0]).index("원인")
             for row in case[0][1]:
                 if index >= len(row):
                     continue
@@ -221,7 +303,7 @@ def check_file(path, schema, settings=None):
                     facts.append(cause)
         if any(fact_guess_conflict(fact, guess) for fact in facts for guess in guesses):
             fails.append(f"FACT_GUESS {path.name}")
-    if schema.get("code") == "DEV-68" and goal_copy(contents.get("＊ 목표 지표", ""), contents.get("○ 품질 시나리오", "")):
+    if schema.get("code") == "DEV-68" and goal_copy(contents.get("목표 지표", ""), contents.get("품질 시나리오", "")):
         fails.append(f"GOAL_COPY {path.name}")
     for field in schema.get("optional", []):
         allowed = field.get("column_keys")
@@ -232,24 +314,27 @@ def check_file(path, schema, settings=None):
             fails.append(f"MISSING_TABLE {path.name}: {field['label']}")
             continue
         headers, rows = found[0]
+        names = column_names(headers)
         expected = field.get("columns", [])
-        if headers != expected:
+        if names != expected:
             fails.append(f"TABLE_COLUMNS {path.name}: {field['label']}")
             continue
         for name, words in allowed.items():
-            if name not in headers:
+            if name not in names:
                 fails.append(f"TABLE_COLUMNS {path.name}: {field['label']}")
                 continue
-            index = headers.index(name)
+            index = names.index(name)
             for row in rows:
                 if index >= len(row) or row[index] not in words:
                     fails.append(f"COLUMN_VALUE {path.name}: {field['label']}")
-    for headers, rows in tables(text):
-        for row in rows:
-            if len(row) != len(headers):
-                fails.append(f"TABLE_WIDTH {path.name}")
-            elif any(not c for h, c in zip(headers, row) if h != "비고" and "□" not in h):
-                fails.append(f"EMPTY_CELL {path.name}")
+    fields = {f["label"]: f for f in schema.get("required", []) + schema.get("optional", [])}
+    for label, raw in blocks:
+        for headers, rows in tables(raw):
+            for row in rows:
+                if len(row) != len(headers):
+                    fails.append(f"TABLE_WIDTH {path.name}")
+                elif any(not c for h, c in zip(headers, row) if not blank_allowed(h, fields.get(label))):
+                    fails.append(f"EMPTY_CELL {path.name}")
     return list(dict.fromkeys(fails))
 
 
@@ -260,12 +345,15 @@ def main():
     ap.add_argument("--skip-schema-sync", action="store_true")
     ap.add_argument("--only", help="check one catalog code; skip presence of other types")
     ap.add_argument("--profile", choices=["light", "full"], help="override DOC-CONFIG profile")
+    ap.add_argument("--repo", type=Path, help="repository root; also check that paths in inline code exist there")
     output = ap.add_mutually_exclusive_group()
     output.add_argument("--json", action="store_true")
     output.add_argument("--summary-only", action="store_true")
     args = ap.parse_args()
     if not args.docs_root.is_dir():
         ap.error("docs_root must be an existing directory")
+    if args.repo is not None and not args.repo.is_dir():
+        ap.error("--repo must be an existing directory")
     schemas = {p.stem.split(".")[0]: load_object(p) for p in (args.package / "_schemas").glob("DEV-*.schema.json")}
     if not schemas:
         ap.error("package has no schemas")
@@ -276,7 +364,7 @@ def main():
     required = {args.only} if args.only else {"DEV-10", "DEV-30"}
     if not args.only and profile == "full":
         required |= {"DEV-20", "DEV-50", "DEV-90"}
-    fails, checked = [], []
+    fails, checked, open_n = [], [], 0
     for code, schema in sorted(schemas.items()):
         if args.only and code != args.only:
             continue
@@ -288,6 +376,9 @@ def main():
             checked.append(code)
             for path in files:
                 fails.extend(check_file(path, schema, settings))
+                open_n += open_required(path, schema)
+                if args.repo is not None:
+                    fails.extend(path_fails(path, args.repo))
         elif code in required:
             index = folder / "INDEX.md"
             if code == "DEV-50" and index.is_file() and re.search(r"^(?:[-*]\s+)?결정 없음[.!]?$", read_text(index), re.M):
@@ -313,8 +404,8 @@ def main():
         if r.returncode:
             fails.append("SCHEMA_SYNC " + sync_line)
     ok = not fails
-    summary = f"SUMMARY docs_lint status={'PASS' if ok else 'FAIL'} docs_root={args.docs_root} profile={profile} types={','.join(checked)} fail_n={len(fails)}"
-    payload = dict(tool="docs_lint", ok=ok, docs_root=str(args.docs_root), profile=profile, types=checked, fail_n=len(fails), fails=fails, schema_sync=sync_line, summary=summary)
+    summary = f"SUMMARY docs_lint status={'PASS' if ok else 'FAIL'} docs_root={args.docs_root} profile={profile} types={','.join(checked)} fail_n={len(fails)} open_required={open_n}"
+    payload = dict(tool="docs_lint", ok=ok, docs_root=str(args.docs_root), profile=profile, types=checked, fail_n=len(fails), open_required=open_n, fails=fails, schema_sync=sync_line, summary=summary)
     if args.json:
         print(json.dumps(payload, ensure_ascii=False))
     else:

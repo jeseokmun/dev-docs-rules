@@ -6,47 +6,50 @@
   "required": [
     {
       "id": "summary",
-      "label": "＊ 한 줄 구조 요약",
+      "label": "한 줄 구조 요약",
       "type": "string",
       "min": 1
     },
     {
       "id": "modules",
-      "label": "＊ 모듈/레이어",
+      "label": "모듈/레이어",
       "type": "table",
       "columns": [
         "모듈",
         "책임",
         "비고"
       ],
-      "min_rows": 3
+      "min_rows": 1
     },
     {
       "id": "mermaid",
-      "label": "＊ 구조도 (Mermaid)",
+      "label": "구조도 (Mermaid)",
       "type": "mermaid",
       "min_nodes": 4,
       "label_language": "DOC-CONFIG.language"
     },
     {
       "id": "deps",
-      "label": "＊ 의존 규칙",
+      "label": "의존 규칙",
       "type": "table",
       "columns": [
         "방향",
         "허용?",
         "설명"
       ],
-      "min_rows": 2
+      "min_rows": 1
     },
     {
       "id": "danger",
-      "label": "＊ 건드리기 위험 구역",
+      "label": "건드리기 위험 구역",
       "type": "table",
       "columns": [
         "모듈",
         "이유",
-        "경로(□)"
+        "경로"
+      ],
+      "optional_columns": [
+        "경로"
       ],
       "min_rows": 1
     }
@@ -54,7 +57,7 @@
   "optional": [
     {
       "id": "c4",
-      "label": "○ C4 수준",
+      "label": "C4 수준",
       "type": "table",
       "columns": [
         "수준",
@@ -72,7 +75,7 @@
     },
     {
       "id": "flow",
-      "label": "○ 핵심 실행 흐름",
+      "label": "핵심 실행 흐름",
       "type": "table_or_mermaid",
       "columns": [
         "단계",
@@ -82,7 +85,7 @@
     },
     {
       "id": "data",
-      "label": "○ 데이터 위치",
+      "label": "데이터 위치",
       "type": "table",
       "columns": [
         "데이터",
@@ -91,7 +94,7 @@
     },
     {
       "id": "related",
-      "label": "○ 관련 문서",
+      "label": "관련 문서",
       "type": "table",
       "columns": [
         "코드",

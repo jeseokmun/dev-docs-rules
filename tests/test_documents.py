@@ -13,6 +13,7 @@ from unittest.mock import patch
 
 PKG = Path(__file__).resolve().parents[1]
 TOOLS = PKG / "_tools"
+V1_4_DOCS = PKG / "tests/fixtures/v1_4_docs"
 sys.path.insert(0, str(TOOLS))
 from docs_common import atomic_write, cells, load_object, sections, tables
 from docs_lint import check_file
@@ -75,24 +76,81 @@ class Documents(unittest.TestCase):
 
     def test_headings_inside_fence_do_not_count(self):
         text = self.p10.read_text(encoding="utf-8")
-        self.p10.write_text(text.replace("## ＊ 한 줄 소개", "## 메모") +
-                           "\n```markdown\n## ＊ 한 줄 소개\n채움\n```\n", encoding="utf-8")
+        self.p10.write_text(text.replace("## 한 줄 소개", "## 메모") +
+                           "\n```markdown\n## 한 줄 소개\n채움\n```\n", encoding="utf-8")
         self.fail_has(self.p10, self.s10, "MISSING_SECTION")
 
-    def test_downgraded_star_does_not_count(self):
-        self.p10.write_text(self.p10.read_text(encoding="utf-8").replace("＊ 한 줄 소개", "○ 한 줄 소개"), encoding="utf-8")
-        self.fail_has(self.p10, self.s10, "MISSING_SECTION")
+    def test_downgraded_star_is_still_the_required_section(self):
+        # Marks in a heading are decoration from 1.4; the schema decides what is required.
+        text = self.p10.read_text(encoding="utf-8").replace("## 한 줄 소개", "## ○ 한 줄 소개")
+        self.p10.write_text(text, encoding="utf-8")
+        self.assertEqual(check_file(self.p10, self.s10), [])
+        self.p10.write_text(text.replace(self.v10["one_liner"], "…"), encoding="utf-8")
+        self.assertIn("EMPTY_SECTION DEV-10-개요서.md: 한 줄 소개", check_file(self.p10, self.s10))
 
     def test_duplicate_section(self):
+        with self.p10.open("a", encoding="utf-8") as f:
+            f.write("\n## 한 줄 소개\n다른 설명\n")
+        self.fail_has(self.p10, self.s10, "DUPLICATE_SECTION")
+
+    def test_duplicate_section_with_and_without_mark(self):
         with self.p10.open("a", encoding="utf-8") as f:
             f.write("\n## ＊ 한 줄 소개\n다른 설명\n")
         self.fail_has(self.p10, self.s10, "DUPLICATE_SECTION")
 
+    def test_v1_4_documents_pass_full_profile(self):
+        r = self.command("docs_lint.py", V1_4_DOCS, "--package", PKG, "--profile", "full", "--skip-schema-sync", "--json")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        text = (V1_4_DOCS / "DEV-30-구조명세서.md").read_text(encoding="utf-8")
+        self.assertIn("## ＊ 모듈/레이어", text)
+        self.assertIn("| 경로(□) |", text)
+
+    def test_refresh_of_1_4_document_changes_only_the_patched_section(self):
+        for code, path, patch_value, label in [
+            ("DEV-10", self.p10, {"one_liner": "확인된 새 설명"}, "한 줄 소개"),
+            ("DEV-30", self.p30, {"summary": "변경한 구조 설명"}, "한 줄 구조 요약"),
+        ]:
+            with self.subTest(code=code):
+                shutil.copy(V1_4_DOCS / path.name, path)
+                before = sections(path.read_bytes().decode("utf-8"))
+                r = self.refresh(code, self.value_file(patch_value))
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                after = sections(path.read_bytes().decode("utf-8"))
+                self.assertEqual([name for name, _ in after], [name for name, _ in before])
+                for (name, old), (_, new) in zip(before, after):
+                    if name == label:
+                        self.assertEqual(new.splitlines()[0], f"## ＊ {label}")
+                        self.assertIn(next(iter(patch_value.values())), new)
+                    else:
+                        self.assertEqual(new.encode("utf-8"), old.encode("utf-8"), name)
+
+    def test_blank_cell_is_allowed_only_in_an_optional_column_of_that_section(self):
+        text = self.p30.read_text(encoding="utf-8")
+        blank = text.replace("`lib/domain/streak.dart`", "")
+        self.assertNotEqual(blank, text)
+        self.p30.write_text(blank, encoding="utf-8")
+        self.assertEqual(check_file(self.p30, self.s30), [])
+        marked = blank.replace("| 모듈 | 이유 | 경로 |", "| 모듈 | 이유 | 경로(□) |")
+        self.p30.write_text(marked, encoding="utf-8")
+        self.assertEqual(check_file(self.p30, self.s30), [])
+        related = text.replace("| _examples/DEV-10-개요서.HabitCheck.md |", "| |")
+        self.assertNotEqual(related, text)
+        self.p30.write_text(related, encoding="utf-8")
+        self.assertEqual(check_file(self.p30, self.s30), ["EMPTY_CELL DEV-30-구조명세서.md"])
+
+    def test_heading_that_only_starts_with_a_section_name_is_not_extracted(self):
+        text = self.p10.read_text(encoding="utf-8") + "\n## 한 줄 소개 작성 메모\n다른 문장\n"
+        self.assertEqual(extract(text, "DEV-10")["one_liner"], self.v10["one_liner"])
+
     def test_too_few_rows(self):
-        # Preserve the heading with a two-row table to test the checker, not renderer.
+        # Preserve the heading and table header, and drop rows, to test the checker, not renderer.
         text = render_dev10(self.s10, self.v10)
-        text = text.replace("| 3 | " + self.v10["features"][2] + " |\n", "").replace("| 4 | " + self.v10["features"][3] + " |\n", "")
+        rows = [f"| {i} | {feature} |\n" for i, feature in enumerate(self.v10["features"], 1)]
+        for row in rows[1:]:
+            text = text.replace(row, "")
         self.p10.write_text(text, encoding="utf-8")
+        self.assertEqual(check_file(self.p10, self.s10), [])
+        self.p10.write_text(text.replace(rows[0], ""), encoding="utf-8")
         self.fail_has(self.p10, self.s10, "MIN_ROWS")
 
     def test_missing_audience_role(self):
@@ -201,12 +259,12 @@ class Documents(unittest.TestCase):
         result = self.p10.read_text(encoding="utf-8")
         self.assertIn("확인된 새 설명", result)
         self.assertIn("## 프로젝트 메모\n<!-- 중요 -->\n보존할 근거\n", result)
-        self.assertIn(dict(sections(original))["○ 왜 필요한가"], result)
+        self.assertIn(dict(sections(original))["왜 필요한가"], result)
 
     def test_refresh_preserves_mixed_table_and_diagram(self):
         example = next((PKG / "_examples").glob("DEV-30-*.HabitCheck.md"))
         self.p30.write_bytes(example.read_bytes())
-        before = dict(sections(example.read_text(encoding="utf-8")))["○ 핵심 실행 흐름"]
+        before = dict(sections(example.read_text(encoding="utf-8")))["핵심 실행 흐름"]
         r = self.refresh("DEV-30", self.value_file({"summary": "변경한 구조 설명"}))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn(before, self.p30.read_text(encoding="utf-8"))
@@ -436,6 +494,25 @@ class Documents(unittest.TestCase):
         index.write_text("# 기술결정기록\n\n결정 없음이라고 입력할 예정\n", encoding="utf-8")
         self.assertEqual(self.command("docs_lint.py", docs, "--json").returncode, 1)
 
+    def test_template_body_headings_must_be_schema_labels_without_marks(self):
+        schema = PKG / "_schemas/DEV-10.schema.json"
+        template = self.root / "DEV-10-개요서.md"
+        source = (PKG / "_templates" / template.name).read_text(encoding="utf-8")
+        template.write_text(source, encoding="utf-8")
+        self.assertEqual(check_pair(schema, template), [])
+        template.write_text(source.replace("\n## 한 줄 소개\n", "\n## ＊ 한 줄 소개\n"), encoding="utf-8")
+        self.assertIn("TEMPLATE_HEADING_MARK DEV-10: ＊ 한 줄 소개", check_pair(schema, template))
+        template.write_text(source.replace("\n## 미결\n", "\n## 지어낸 절\n내용\n\n## 미결\n"), encoding="utf-8")
+        self.assertIn("TEMPLATE_HEADING_NOT_IN_SCHEMA DEV-10: 지어낸 절", check_pair(schema, template))
+        template.write_text(source.replace("\n## 한 줄 소개\n", "\n## 다른 소개\n"), encoding="utf-8")
+        self.assertIn("SCHEMA_NOT_IN_TEMPLATE_ONCE DEV-10: 한 줄 소개", check_pair(schema, template))
+
+    def test_headings_around_the_copyable_body_are_not_schema_headings(self):
+        template = self.root / "DEV-10-개요서.md"
+        source = (PKG / "_templates" / template.name).read_text(encoding="utf-8")
+        template.write_text("## 한 줄 소개\n설명 쪽 제목이다.\n\n" + source, encoding="utf-8")
+        self.assertEqual(check_pair(PKG / "_schemas/DEV-10.schema.json", template), [])
+
     def test_template_table_columns_are_checked(self):
         template = self.root / "DEV-10-개요서.md"
         template.write_text((PKG / "_templates" / template.name).read_text(encoding="utf-8").replace("| # | 사용자가 하는 일 |", "| # | 다른 열 |"), encoding="utf-8")
@@ -460,7 +537,7 @@ class Documents(unittest.TestCase):
         path.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
         self.assertEqual(check_file(path, schema), [])
         path.write_text(path.read_text(encoding="utf-8").replace("| 공지 없음 |", "| 기타 |", 1), encoding="utf-8")
-        self.assertIn("COLUMN_VALUE DEV-66-공지없음.HabitCheck.md: ＊ 상태", check_file(path, schema))
+        self.assertIn("COLUMN_VALUE DEV-66-공지없음.HabitCheck.md: 상태", check_file(path, schema))
 
     def test_scenario_measure_cannot_repeat_the_goal_number(self):
         src = PKG / "_examples/DEV-68-성능목표명세서.HabitCheck.md"
@@ -470,7 +547,7 @@ class Documents(unittest.TestCase):
         path.write_text(original, encoding="utf-8")
         self.assertEqual(check_file(path, schema), [])
         echoed = original.replace(
-            "＊ 목표 지표의 체크 반영 행. 숫자를 이 칸에 다시 적지 않는다",
+            "「목표 지표」의 체크 반영 행으로 잰다",
             "1초 이내",
             1,
         )
@@ -484,7 +561,7 @@ class Documents(unittest.TestCase):
         path.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
         self.assertEqual(check_file(path, schema), [])
         path.write_text(path.read_text(encoding="utf-8").replace("| 기술부채 |", "| 기타 |", 1), encoding="utf-8")
-        self.assertIn("COLUMN_VALUE DEV-64-위험및기술부채.HabitCheck.md: ＊ 항목", check_file(path, schema))
+        self.assertIn("COLUMN_VALUE DEV-64-위험및기술부채.HabitCheck.md: 항목", check_file(path, schema))
 
     def test_fact_and_guess_cannot_oppose_the_same_span(self):
         src = PKG / "_examples/DEV-62-장애대응-체크중복.HabitCheck.md"
@@ -511,7 +588,7 @@ class Documents(unittest.TestCase):
         path.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
         self.assertEqual(check_file(path, schema), [])
         path.write_text(path.read_text(encoding="utf-8").replace("| 컴포넌트 |", "| 전체 |", 1), encoding="utf-8")
-        self.assertIn("COLUMN_VALUE DEV-30-구조명세서.HabitCheck.md: ○ C4 수준", check_file(path, schema))
+        self.assertIn("COLUMN_VALUE DEV-30-구조명세서.HabitCheck.md: C4 수준", check_file(path, schema))
 
     def test_proposed_adr_cannot_claim_acceptance(self):
         src = PKG / "_examples/DEV-50-로컬DB-drift.HabitCheck.md"
@@ -537,7 +614,7 @@ class Documents(unittest.TestCase):
         path.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
         self.assertEqual(check_file(path, schema), [])
         path.write_text(path.read_text(encoding="utf-8").replace("| 정보 노출 |", "| 기타 |", 1), encoding="utf-8")
-        self.assertIn("COLUMN_VALUE DEV-55-보안명세서.HabitCheck.md: ○ 위협과 대응", check_file(path, schema))
+        self.assertIn("COLUMN_VALUE DEV-55-보안명세서.HabitCheck.md: 위협과 대응", check_file(path, schema))
 
     def test_demo_template_copies_match_canonical_sources(self):
         sources = list((PKG / "_templates").glob("*.md"))
@@ -546,8 +623,10 @@ class Documents(unittest.TestCase):
             with self.subTest(template=path.name):
                 copy_path = PKG / "demo-docs/_templates" / path.name
                 self.assertEqual(path.read_text(encoding="utf-8"), copy_path.read_text(encoding="utf-8"))
-        self.assertEqual((PKG / "DEV-CONSTITUTION.md").read_text(encoding="utf-8"),
-                         (PKG / "demo-docs/DEV-CONSTITUTION.md").read_text(encoding="utf-8"))
+        for root in ("demo-docs", "docs"):
+            with self.subTest(constitution=root):
+                self.assertEqual((PKG / "DEV-CONSTITUTION.md").read_text(encoding="utf-8"),
+                                 (PKG / root / "DEV-CONSTITUTION.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

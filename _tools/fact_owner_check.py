@@ -46,7 +46,7 @@ RESTATE = {
 
 OPEN_VALUE = {
     "HC-REPO": re.compile(
-        r"git\s+clone\s+(?!HC-REPO\b|<repo-url\b)(?:https?://|git@|ssh://)\S+"
+        r"git\s+clone\s+(?!HC-REPO\b|<repo-url\b|https://github\.com/jeseokmun/dev-docs-rules(?:\.git)?(?:[`\s]|$))(?:https?://|git@|ssh://)\S+"
         r"|https?://(?!github\.com/jeseokmun/dev-docs-rules(?:/|[)>\"'.,`]|\s|$))[A-Za-z0-9][^\s<>)`]*"
         r"|git@[A-Za-z0-9][\w.-]*:",
         re.I,
@@ -79,7 +79,7 @@ def ignored(rel):
     parts = Path(rel).parts
     if any(part.startswith(".") for part in parts):
         return True
-    if "_history" in parts:
+    if "_history" in parts or parts[:2] == ("tests", "fixtures"):
         return True
     return len(parts) >= 2 and parts[0] == "_tools" and parts[1] == "_fixtures"
 
