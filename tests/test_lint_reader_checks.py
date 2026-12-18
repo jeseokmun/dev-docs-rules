@@ -93,6 +93,23 @@ class PathNotFound(Base):
         self.assertEqual(self.fails_for("`Data/Feedback/notes.md`를 본다.", "--repo", self.repo),
                          ["PATH_NOT_FOUND DEV-10-개요서.md: Data/Feedback/notes.md"])
 
+    def test_a_folder_whose_content_git_ignores_does_not_hide_missing_paths(self):
+        # Under `artifacts/*` every path is ignored, so reading the document's path from there proves nothing.
+        subprocess.run(["git", "init", "-q", str(self.repo)], check=True, capture_output=True)
+        (self.repo / "artifacts").mkdir()
+        (self.repo / ".gitignore").write_text("artifacts/*\n", encoding="utf-8")
+        self.assertEqual(self.fails_for("`src/없는파일.cs`를 본다.", "--repo", self.repo),
+                         ["PATH_NOT_FOUND DEV-10-개요서.md: src/없는파일.cs"])
+        self.assertEqual(self.fails_for("`artifacts/생성물.json`에 쓴다.", "--repo", self.repo), [])
+
+    def test_an_ignored_folder_that_repeats_a_source_folder_does_not_hide_missing_paths(self):
+        # Build output often repeats the source tree, as in artifacts/src/.
+        subprocess.run(["git", "init", "-q", str(self.repo)], check=True, capture_output=True)
+        (self.repo / "artifacts" / "src").mkdir(parents=True)
+        (self.repo / ".gitignore").write_text("artifacts/\n", encoding="utf-8")
+        self.assertEqual(self.fails_for("`src/없는파일.cs`를 본다.", "--repo", self.repo),
+                         ["PATH_NOT_FOUND DEV-10-개요서.md: src/없는파일.cs"])
+
     def test_without_repo_nothing_is_checked(self):
         self.assertEqual(self.fails_for("진입점은 `src/core/main.py`다."), [])
 

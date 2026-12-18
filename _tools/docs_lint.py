@@ -16,6 +16,8 @@ PKG = Path(__file__).resolve().parents[1]
 # Text that sample generators write. A document that still contains it was never filled in.
 SAMPLE_TEXT = ("가칭가", "확인할 대상이 없다. 다음 행동: 그 대상을 적는다")
 INLINE_CODE = re.compile(r"`([^`\n]+)`")
+# A made-up path no project has, as deep as the shortest path the check reads (one slash).
+UNUSED_PATH = "docs-lint-unused/docs-lint-unused"
 # A proposed ADR may mention acceptance only as something still in the future.
 NOT_YET_ACCEPTED = re.compile(r"아니다|아님|아직|뒤에만|올린다|올리기|두지\s*않|후보")
 
@@ -136,13 +138,24 @@ def outside_fences(text):
 
 
 def ignored_by_git(repo, candidate):
-    """True if .gitignore covers the path, read from the root or from a folder directly under it."""
-    bases = [""] + [p.name + "/" for p in sorted(repo.iterdir()) if p.is_dir() and not p.name.startswith(".")]
-    command = ["git", "-C", str(repo), "check-ignore", "--", *(base + candidate for base in bases)]
+    """True if .gitignore covers the path, read from the root or from a folder directly under it.
+
+    A folder whose whole content git ignores (`out/*`, `out/`) is not used: there every path is
+    ignored, so a match says nothing about the document's path.
+    """
+    folders = [p.name + "/" for p in sorted(repo.iterdir()) if p.is_dir() and not p.name.startswith(".")]
+    asked = [candidate] + [folder + path for folder in folders for path in (candidate, UNUSED_PATH)]
+    command = ["git", "-C", str(repo), "check-ignore", "-z", "--stdin"]
     try:
-        return subprocess.run(command, capture_output=True, timeout=30).returncode == 0
+        result = subprocess.run(command, input="".join(p + "\0" for p in asked).encode("utf-8"),
+                                capture_output=True, timeout=30)
     except (OSError, subprocess.TimeoutExpired):
         return False
+    if result.returncode != 0:
+        return False
+    ignored = set(result.stdout.decode("utf-8", "replace").split("\0"))
+    return candidate in ignored or any(
+        folder + candidate in ignored and folder + UNUSED_PATH not in ignored for folder in folders)
 
 
 def path_fails(path, repo):
